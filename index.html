@@ -226,6 +226,14 @@
     border-top:1px solid var(--border);
   }
 
+  .demo-banner{
+    margin-bottom:18px;padding:11px 15px;border-radius:11px;
+    border:1px solid rgba(201,138,94,.4);background:rgba(201,138,94,.1);
+    color:#e3b58e;font-size:13.5px;text-align:center;
+  }
+  .demo-banner code{color:var(--text)}
+  .demo-banner a{color:var(--text)}
+
   .config-error{
     max-width:520px;margin:80px auto;padding:22px 24px;
     border:1px solid #5a3a3a;border-radius:14px;background:#1a1113;
@@ -266,21 +274,57 @@
   <footer id="footer"></footer>
 </div>
 
-<script src="config.js"></script>
 <script>
-const site = window.SITE;
 const $ = (id) => document.getElementById(id);
 
-if (!site) {
-  $('wrap').innerHTML =
-    '<div class="config-error"><b>No configuration found.</b><br>' +
-    'Copy <code>config.example.js</code> to <code>config.js</code>, ' +
-    'then fill in your own links.</div>';
-} else {
-  build();
-}
+const load = (src) =>
+  new Promise((resolve, reject) => {
+    const s = document.createElement('script');
+    s.src = src;
+    s.onload = resolve;
+    s.onerror = reject;
+    document.head.append(s);
+  });
 
-function build() {
+// config.js is git-ignored, so a fresh clone doesn't have one yet.
+// Fall back to the example so the page still renders something.
+(async () => {
+  let demo = false;
+
+  try {
+    await load('config.js');
+  } catch {}
+
+  if (!window.SITE) {
+    try {
+      await load('config.example.js');
+      demo = true;
+    } catch {}
+  }
+
+  if (!window.SITE) {
+    $('wrap').innerHTML =
+      '<div class="config-error"><b>No configuration found.</b><br>' +
+      'Copy <code>config.example.js</code> to <code>config.js</code>, ' +
+      'then fill in your own links.</div>';
+    return;
+  }
+
+  build(demo);
+})();
+
+function build(demo) {
+  const site = window.SITE;
+
+  if (demo) {
+    const b = document.createElement('div');
+    b.className = 'demo-banner';
+    b.innerHTML =
+      'Demo content. Create <code>config.js</code> to make this yours: ' +
+      '<a href="editor.html">open the editor</a>.';
+    $('wrap').prepend(b);
+  }
+
   const langs = site.langs ?? ['en'];
   const storeKey = site.storageKey ?? 'site-lang';
 

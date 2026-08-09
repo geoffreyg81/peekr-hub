@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Peekr Hub · config builder</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="favicon.png" type="image/png">
+<style>
+  :root{
+    --bg:#08080b; --bg-soft:#101016; --card:#131319; --border:#26262f;
+    --border-hover:#3a3a48; --text:#f2f2f5; --muted:#9a9aa8;
+    --accent:#c98a5e; --ok:#6ec08a;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;background:var(--bg);color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif;
+    line-height:1.5;-webkit-font-smoothing:antialiased;
+  }
+  a{color:var(--accent)}
+
+  .top{
+    border-bottom:1px solid var(--border);padding:20px 26px;
+    display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;
+  }
+  .top h1{margin:0;font-size:19px;letter-spacing:-.4px}
+  .top p{margin:0;color:var(--muted);font-size:13.5px}
+
+  .cols{display:grid;grid-template-columns:1fr 1fr;gap:0;align-items:start}
+  .pane{padding:26px}
+  .pane.right{
+    position:sticky;top:0;max-height:100vh;overflow:auto;
+    border-left:1px solid var(--border);background:#0a0a0e;
+  }
+
+  fieldset{border:1px solid var(--border);border-radius:14px;padding:18px;margin:0 0 18px}
+  legend{
+    padding:0 9px;font-size:11px;font-weight:700;letter-spacing:1.4px;
+    text-transform:uppercase;color:var(--accent);
+  }
+
+  label{display:block;font-size:12.5px;color:var(--muted);margin:12px 0 5px}
+  label:first-of-type{margin-top:0}
+
+  input,textarea{
+    width:100%;font:inherit;font-size:14px;color:var(--text);
+    background:var(--bg-soft);border:1px solid var(--border);
+    border-radius:9px;padding:9px 12px;
+  }
+  input:focus,textarea:focus{outline:none;border-color:var(--accent)}
+  textarea{resize:vertical;min-height:58px}
+  .hint{font-size:12px;color:var(--muted);margin-top:5px}
+
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .grid-icon{display:grid;grid-template-columns:74px 1fr;gap:12px}
+
+  .row{
+    border:1px solid var(--border);border-radius:12px;
+    padding:15px;margin-bottom:12px;background:var(--card);position:relative;
+  }
+  .row .num{
+    font-size:11px;font-weight:700;letter-spacing:1.2px;
+    text-transform:uppercase;color:var(--muted);
+  }
+  .row .head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+
+  button{
+    font:inherit;font-size:13px;font-weight:600;cursor:pointer;
+    color:var(--text);background:var(--bg-soft);
+    border:1px solid var(--border);border-radius:9px;padding:8px 15px;
+  }
+  button:hover{border-color:var(--border-hover)}
+  button.del{color:#d98b8b;padding:5px 10px;font-size:12px}
+  button.primary{background:var(--accent);color:#17110b;border-color:var(--accent)}
+  .actions{display:flex;gap:10px;flex-wrap:wrap;margin:6px 0 16px}
+
+  .langtabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+  .langtabs button[aria-pressed="true"]{background:var(--accent);color:#17110b;border-color:var(--accent)}
+
+  pre{
+    background:#050508;border:1px solid var(--border);border-radius:12px;
+    padding:15px;overflow:auto;max-height:340px;
+    font-size:12.5px;line-height:1.55;color:#cfcfda;margin:0;
+    font-family:ui-monospace,SFMono-Regular,Consolas,monospace;
+  }
+
+  /* ---------- preview, mirrors the real page ---------- */
+  .pv{max-width:420px;margin:0 auto}
+  .pv-head{text-align:center;margin-bottom:26px}
+  .pv-logo{
+    width:66px;height:66px;border-radius:19px;margin:0 auto 14px;
+    background:#f4f1e2;display:flex;align-items:center;justify-content:center;
+    overflow:hidden;color:#3a3020;font-weight:700;font-size:24px;
+  }
+  .pv-logo img{width:100%;height:100%;object-fit:cover}
+  .pv-brand{font-size:24px;font-weight:700;letter-spacing:-.6px}
+  .pv-tag{color:var(--muted);font-size:13.5px;margin-top:7px}
+  .pv-label{
+    font-size:10.5px;font-weight:600;letter-spacing:1.3px;text-transform:uppercase;
+    color:var(--muted);margin:0 0 10px 3px;
+  }
+  .pv-item{
+    display:flex;align-items:center;gap:12px;padding:13px 14px;margin-bottom:9px;
+    background:var(--card);border:1px solid var(--border);border-radius:13px;
+  }
+  .pv-ic{
+    flex:0 0 38px;height:38px;border-radius:11px;background:var(--bg-soft);
+    border:1px solid var(--border);display:flex;align-items:center;
+    justify-content:center;font-size:18px;
+  }
+  .pv-name{font-weight:600;font-size:14.5px}
+  .pv-desc{color:var(--muted);font-size:12.5px;line-height:1.35}
+  .pv-ct{
+    display:flex;gap:10px;padding:11px 14px;margin-bottom:8px;
+    border:1px solid var(--border);border-radius:11px;font-size:13.5px;
+  }
+  .pv-ct span:first-child{color:var(--muted);min-width:82px;font-size:12px}
+
+  .saved{color:var(--ok);font-size:12.5px;align-self:center}
+
+  @media (max-width:900px){
+    .cols{grid-template-columns:1fr}
+    .pane.right{position:static;max-height:none;border-left:0;border-top:1px solid var(--border)}
+  }
+</style>
+</head>
+<body>
+
+<div class="top">
+  <h1>Peekr Hub · config builder</h1>
+  <p>Fill this in, download <code>config.js</code>, drop it next to <code>index.html</code>. Nothing is uploaded anywhere.</p>
+</div>
+
+<div class="cols">
+  <div class="pane">
+
+    <fieldset>
+      <legend>Basics</legend>
+      <label>Brand name</label>
+      <input id="brand">
+
+      <div class="grid2">
+        <div>
+          <label>Logo file</label>
+          <input id="logo">
+          <p class="hint">A square image next to index.html.</p>
+        </div>
+        <div>
+          <label>Languages</label>
+          <input id="langs">
+          <p class="hint">Comma separated codes, e.g. <code>en, fr</code>.</p>
+        </div>
+      </div>
+
+      <label>Fallback language</label>
+      <input id="defaultLang">
+      <p class="hint">Used when the visitor's browser language isn't one you offer.</p>
+    </fieldset>
+
+    <fieldset>
+      <legend>Wording</legend>
+      <div class="langtabs" id="uitabs"></div>
+      <div id="uifields"></div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Your products</legend>
+      <div id="apps"></div>
+      <div class="actions"><button type="button" id="addApp">+ Add a product</button></div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Contacts</legend>
+      <div id="contacts"></div>
+      <div class="actions"><button type="button" id="addContact">+ Add a contact</button></div>
+    </fieldset>
+
+  </div>
+
+  <div class="pane right">
+    <p class="pv-label">Preview</p>
+    <div class="pv" id="preview"></div>
+
+    <p class="pv-label" style="margin-top:30px">config.js</p>
+    <div class="actions">
+      <button type="button" class="primary" id="download">Download config.js</button>
+      <button type="button" id="copy">Copy</button>
+      <span class="saved" id="saved"></span>
+    </div>
+    <pre id="out"></pre>
+  </div>
+</div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+
+const state = {
+  brand: 'Your Brand',
+  logo: 'logo.png',
+  storageKey: 'site-lang',
+  langs: ['en'],
+  defaultLang: 'en',
+  ui: {},
+  apps: [
+    {
+      icon: '🚀',
+      name: 'First product',
+      url: 'https://example.com',
+      desc: {},
+    },
+  ],
+  contacts: [
+    { label: {}, value: 'hello@example.com', href: 'mailto:hello@example.com' },
+  ],
+};
+
+const UI_FIELDS = [
+  ['title', 'Browser tab title', 'input'],
+  ['tagline', 'Tagline under the logo', 'textarea'],
+  ['appsLabel', 'Heading above your products', 'input'],
+  ['contactLabel', 'Heading above contacts', 'input'],
+  ['rights', 'Footer, after the year', 'input'],
+];
+
+const DEFAULT_UI = {
+  title: 'Your Brand · All our products',
+  tagline: 'One sentence saying what you build and who for.',
+  appsLabel: 'Our apps',
+  contactLabel: 'Get in touch',
+  rights: 'All rights reserved.',
+};
+
+let activeLang = 'en';
+
+// Every language needs its own slot in ui, desc and label.
+function syncLangs() {
+  for (const l of state.langs) {
+    state.ui[l] ??= { ...DEFAULT_UI };
+    for (const a of state.apps) a.desc[l] ??= 'What this product does, in one line.';
+    for (const c of state.contacts) c.label[l] ??= 'General';
+  }
+  for (const key of Object.keys(state.ui)) {
+    if (!state.langs.includes(key)) delete state.ui[key];
+  }
+  for (const a of state.apps) {
+    for (const k of Object.keys(a.desc)) if (!state.langs.includes(k)) delete a.desc[k];
+  }
+  for (const c of state.contacts) {
+    for (const k of Object.keys(c.label)) if (!state.langs.includes(k)) delete c.label[k];
+  }
+  if (!state.langs.includes(activeLang)) activeLang = state.langs[0] ?? 'en';
+}
+
+function field(labelText, value, onInput, type = 'input') {
+  const wrap = document.createElement('div');
+  const l = document.createElement('label');
+  l.textContent = labelText;
+  const i = document.createElement(type === 'textarea' ? 'textarea' : 'input');
+  i.value = value ?? '';
+  i.addEventListener('input', () => {
+    onInput(i.value);
+    refresh();
+  });
+  wrap.append(l, i);
+  return wrap;
+}
+
+function renderUi() {
+  const tabs = $('uitabs');
+  tabs.replaceChildren();
+  for (const l of state.langs) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = l.toUpperCase();
+    b.setAttribute('aria-pressed', l === activeLang);
+    b.addEventListener('click', () => {
+      activeLang = l;
+      renderUi();
+      renderApps();
+      renderContacts();
+      refresh();
+    });
+    tabs.append(b);
+  }
+
+  const box = $('uifields');
+  box.replaceChildren();
+  const ui = state.ui[activeLang] ?? {};
+  for (const [key, labelText, type] of UI_FIELDS) {
+    box.append(field(labelText, ui[key], (v) => (state.ui[activeLang][key] = v), type));
+  }
+}
+
+function rowShell(title, onDelete) {
+  const row = document.createElement('div');
+  row.className = 'row';
+  const head = document.createElement('div');
+  head.className = 'head';
+  const n = document.createElement('span');
+  n.className = 'num';
+  n.textContent = title;
+  const del = document.createElement('button');
+  del.type = 'button';
+  del.className = 'del';
+  del.textContent = 'Remove';
+  del.addEventListener('click', onDelete);
+  head.append(n, del);
+  row.append(head);
+  return row;
+}
+
+function renderApps() {
+  const box = $('apps');
+  box.replaceChildren();
+  state.apps.forEach((app, i) => {
+    const row = rowShell(`Product ${i + 1}`, () => {
+      state.apps.splice(i, 1);
+      renderApps();
+      refresh();
+    });
+
+    const pair = document.createElement('div');
+    pair.className = 'grid-icon';
+    pair.append(
+      field('Icon', app.icon, (v) => (app.icon = v)),
+      field('Name', app.name, (v) => (app.name = v))
+    );
+    row.append(pair);
+    row.append(field('Link', app.url, (v) => (app.url = v)));
+    row.append(
+      field(`Description (${activeLang.toUpperCase()})`, app.desc[activeLang],
+        (v) => (app.desc[activeLang] = v), 'textarea')
+    );
+    box.append(row);
+  });
+}
+
+function renderContacts() {
+  const box = $('contacts');
+  box.replaceChildren();
+  state.contacts.forEach((c, i) => {
+    const row = rowShell(`Contact ${i + 1}`, () => {
+      state.contacts.splice(i, 1);
+      renderContacts();
+      refresh();
+    });
+
+    const pair = document.createElement('div');
+    pair.className = 'grid2';
+    pair.append(
+      field(`Label (${activeLang.toUpperCase()})`, c.label[activeLang],
+        (v) => (c.label[activeLang] = v)),
+      field('Shown value', c.value, (v) => (c.value = v))
+    );
+    row.append(pair);
+    row.append(field('Link', c.href, (v) => (c.href = v)));
+
+    const h = document.createElement('p');
+    h.className = 'hint';
+    h.textContent = 'Use mailto:you@example.com for an address, https://… for a profile.';
+    row.append(h);
+    box.append(row);
+  });
+}
+
+function renderPreview() {
+  const ui = state.ui[activeLang] ?? {};
+  const pv = $('preview');
+  pv.replaceChildren();
+
+  const head = document.createElement('div');
+  head.className = 'pv-head';
+  head.innerHTML =
+    '<div class="pv-logo"></div><div class="pv-brand"></div><div class="pv-tag"></div>';
+  const logo = head.querySelector('.pv-logo');
+  const img = document.createElement('img');
+  img.src = state.logo || 'logo.png';
+  img.alt = '';
+  img.addEventListener('error', () => {
+    logo.replaceChildren();
+    logo.textContent = (state.brand || '?').trim().charAt(0).toUpperCase();
+  });
+  logo.append(img);
+  head.querySelector('.pv-brand').textContent = state.brand;
+  head.querySelector('.pv-tag').textContent = ui.tagline ?? '';
+  pv.append(head);
+
+  const l1 = document.createElement('p');
+  l1.className = 'pv-label';
+  l1.textContent = ui.appsLabel ?? '';
+  pv.append(l1);
+
+  for (const a of state.apps) {
+    const d = document.createElement('div');
+    d.className = 'pv-item';
+    d.innerHTML =
+      '<span class="pv-ic"></span><span><span class="pv-name"></span>' +
+      '<span class="pv-desc" style="display:block"></span></span>';
+    d.querySelector('.pv-ic').textContent = a.icon;
+    d.querySelector('.pv-name').textContent = a.name;
+    d.querySelector('.pv-desc').textContent = a.desc[activeLang] ?? '';
+    pv.append(d);
+  }
+
+  const l2 = document.createElement('p');
+  l2.className = 'pv-label';
+  l2.style.marginTop = '22px';
+  l2.textContent = ui.contactLabel ?? '';
+  pv.append(l2);
+
+  for (const c of state.contacts) {
+    const d = document.createElement('div');
+    d.className = 'pv-ct';
+    d.innerHTML = '<span></span><span></span>';
+    d.children[0].textContent = c.label[activeLang] ?? '';
+    d.children[1].textContent = c.value;
+    pv.append(d);
+  }
+}
+
+// A value that reads the same in every language is written as a plain string.
+function collapse(obj) {
+  const values = Object.values(obj);
+  return values.length && values.every((v) => v === values[0]) ? values[0] : obj;
+}
+
+function serialize() {
+  const out = {
+    brand: state.brand,
+    logo: state.logo,
+    storageKey: state.storageKey,
+    langs: state.langs,
+    defaultLang: state.defaultLang,
+    ui: state.ui,
+    apps: state.apps.map((a) => ({
+      icon: a.icon,
+      name: a.name,
+      url: a.url,
+      desc: collapse(a.desc),
+    })),
+    contacts: state.contacts.map((c) => ({
+      label: collapse(c.label),
+      value: c.value,
+      href: c.href,
+    })),
+  };
+  return (
+    '/* Built with editor.html. This file is git-ignored:\n' +
+    '   your name, addresses and links stay on your machine. */\n\n' +
+    'window.SITE = ' + JSON.stringify(out, null, 2) + ';\n'
+  );
+}
+
+function refresh() {
+  renderPreview();
+  $('out').textContent = serialize();
+}
+
+function renderAll() {
+  syncLangs();
+  renderUi();
+  renderApps();
+  renderContacts();
+  refresh();
+}
+
+// ---------- basics ----------
+$('brand').value = state.brand;
+$('logo').value = state.logo;
+$('langs').value = state.langs.join(', ');
+$('defaultLang').value = state.defaultLang;
+
+$('brand').addEventListener('input', (e) => {
+  state.brand = e.target.value;
+  refresh();
+});
+$('logo').addEventListener('input', (e) => {
+  state.logo = e.target.value;
+  refresh();
+});
+$('defaultLang').addEventListener('input', (e) => {
+  state.defaultLang = e.target.value.trim();
+  refresh();
+});
+$('langs').addEventListener('input', (e) => {
+  const codes = e.target.value
+    .split(',')
+    .map((s) => s.trim().toLowerCase())
+    .filter(Boolean);
+  state.langs = codes.length ? codes : ['en'];
+  renderAll();
+});
+
+$('addApp').addEventListener('click', () => {
+  state.apps.push({ icon: '✨', name: 'New product', url: 'https://example.com', desc: {} });
+  syncLangs();
+  renderApps();
+  refresh();
+});
+
+$('addContact').addEventListener('click', () => {
+  state.contacts.push({ label: {}, value: 'hello@example.com', href: 'mailto:hello@example.com' });
+  syncLangs();
+  renderContacts();
+  refresh();
+});
+
+$('download').addEventListener('click', () => {
+  const blob = new Blob([serialize()], { type: 'text/javascript' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'config.js';
+  a.click();
+  URL.revokeObjectURL(a.href);
+  flash('Downloaded');
+});
+
+$('copy').addEventListener('click', async () => {
+  try {
+    await navigator.clipboard.writeText(serialize());
+    flash('Copied');
+  } catch {
+    flash('Select the code below and copy it');
+  }
+});
+
+function flash(msg) {
+  $('saved').textContent = msg;
+  setTimeout(() => ($('saved').textContent = ''), 2200);
+}
+
+renderAll();
+</script>
+</body>
+</html>

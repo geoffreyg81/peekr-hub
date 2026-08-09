@@ -1,101 +1,85 @@
 # Peekr Hub
 
-A link-in-bio page you actually own. One static HTML file, no framework, no build
-step, no dependencies, no tracking, no account. Put it on your own domain and it
-is yours.
+One link for all your apps, on your own domain. A single HTML file, no framework,
+no build step, no dependencies, no account, no tracking.
 
-Live example: [links.peekrapp.com](https://links.peekrapp.com)
+[Live example](https://links.peekrapp.com) · [MIT](LICENSE)
 
-## Why
+[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https://github.com/geoffreyg81/peekr-hub)
 
-Hosted link-in-bio tools rent you a page. Their domain, their branding, their
-analytics, and the useful parts behind a monthly fee. This is the opposite: about
-20 KB of HTML and CSS that you host wherever you like.
+![Peekr Hub](screenshot.png)
 
-## Features
+## Quick start
 
-- **Single file.** `index.html` holds the markup, the styles and the logic.
-- **Automatic language detection.** Reads the visitor's browser language and picks
-  a matching translation. A manual switch is always visible, and the choice is
-  remembered.
-- **Any number of languages.** Add a code to `langs` and fill in the strings.
-- **Your data stays yours.** Every personal value lives in `config.js`, which is
-  git-ignored. Nothing to strip before you publish a fork.
-- **No dependencies.** Nothing to install, nothing to update, nothing to break.
-- **Accessible.** Keyboard navigation, visible focus rings, `aria-pressed` on the
-  language switch, and it honours `prefers-reduced-motion`.
-
-## Getting started
+**1. Get the files.** Click the deploy button above, or:
 
 ```bash
 git clone https://github.com/geoffreyg81/peekr-hub.git
 cd peekr-hub
-cp config.example.js config.js
 ```
 
-Open `config.js` and fill in your brand, links and contacts. Then open
-`index.html` in a browser. That is the whole workflow.
+**2. Open `editor.html` in your browser.** Fill in your brand, your links and your
+contacts. You get a live preview as you type. Click **Download config.js** and put
+the file next to `index.html`.
 
-## Configuration
+No JSON to hand-write, no commas to get wrong. If you'd rather edit text, copy
+`config.example.js` to `config.js` and change the values.
 
-Everything lives in one object:
+**3. Open `index.html`.** That's your page.
 
-```js
-window.SITE = {
-  brand: "Your Brand",
-  logo:  "logo.png",
-  langs: ["fr", "en"],   // the switch is built from this list
-  defaultLang: "en",     // fallback when the browser language is not offered
+Without a `config.js` the page falls back to the example so you always see
+something, with a banner reminding you to make it yours.
 
-  ui: {
-    en: { title: "…", tagline: "…", appsLabel: "…", contactLabel: "…", rights: "…" },
-  },
+## Swapping the images
 
-  apps: [
-    { icon: "🚀", name: "Product", url: "https://example.com",
-      desc: { en: "One line about it." } },
-  ],
+Drop your own files next to `index.html`, keeping the names:
 
-  contacts: [
-    { label: { en: "General" }, value: "hello@example.com",
-      href: "mailto:hello@example.com" },
-  ],
-};
-```
+| File | Used for |
+| --- | --- |
+| `logo.png` | the logo on the page (square works best) |
+| `favicon.png` | browser tab |
+| `apple-touch-icon.png` | iOS home screen |
+| `og-image.png` | the preview when your link is shared (1200×630) |
 
-Any translatable field accepts either a plain string, used for every language, or
-an object keyed by language code.
+## Languages
 
-### Adding a language
+Type the codes you want into the editor's **Languages** field, for example
+`en, fr, es`. A tab appears for each one and the switch on the page builds itself.
 
-Add the code to `langs`, add a matching block under `ui`, and add the key to each
-`desc` and `label`. The switch updates itself.
-
-### Replacing the images
-
-Drop your own `logo.png`, `favicon.png`, `apple-touch-icon.png` and
-`og-image.png` next to `index.html`. A square logo works best.
-
-### Social sharing
-
-The `<title>` and `og:` tags near the top of `index.html` are deliberately static:
-social crawlers do not run JavaScript. Edit those few lines by hand with your own
-domain.
+The page picks a language from `navigator.language`, falls back to `defaultLang`
+when it doesn't recognise it, and remembers whatever the visitor clicks.
 
 ## Deploying
 
-Any static host works, since there is nothing to build. With Vercel:
+Any static host works. There is nothing to build.
 
 ```bash
 npx vercel --prod
 ```
 
-`config.js` is git-ignored but must still be uploaded, so `.vercelignore`
-re-includes it explicitly with `!config.js`. If you deploy from a Git integration
-rather than the CLI, your ignored `config.js` will not be in the repository and
-the page will show a configuration error. Either commit a public-safe config or
-deploy from the CLI.
+One catch worth knowing: `config.js` is in `.gitignore` so your details never
+reach the repo, which means it is not there if you deploy from a Git integration.
+Deploy from the CLI, or commit a config you're happy to make public.
+`.vercelignore` already re-includes it with `!config.js` for CLI deploys.
+
+## Link previews
+
+The `<title>` and `og:` tags at the top of `index.html` are hardcoded, because
+social crawlers don't run JavaScript. Those five lines are the only ones you edit
+by hand. They're marked with a comment.
+
+## Files
+
+```
+index.html          the page: markup, styles, logic
+editor.html         visual builder for config.js
+config.example.js   template, also the demo fallback
+config.js           your details (git-ignored, you create it)
+```
 
 ## Licence
 
-MIT. Do what you like with it.
+MIT for the code. Take it, change it, no need to credit.
+
+The Peekr name and the logo files shipped here are only there so the demo renders.
+They are not covered by the licence, so swap them for your own.
