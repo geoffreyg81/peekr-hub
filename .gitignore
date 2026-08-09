@@ -1,0 +1,12 @@
+.vercel
+
+# ---- Donnees personnelles : ne doivent jamais etre publiees ----
+# Nom, adresses e-mail, LinkedIn, liens reels.
+config.js
+
+# ---- Fichiers lourds ou prives ----
+# Sources du logo (plusieurs Mo) et rendus de communication.
+sansTrait.png
+avectrait.png
+demo-generalsite.mp4
+producthunt/

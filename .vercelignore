@@ -1,0 +1,15 @@
+# Fichiers sources du logo : conserves en local, inutiles en ligne.
+# Les versions web (logo.png, favicon.png, apple-touch-icon.png, og-image.png)
+# en sont derivees par recadrage.
+sansTrait.png
+avectrait.png
+
+# Video de demonstration : usage interne, pas destinee a etre servie en ligne.
+demo-generalsite.mp4
+
+# Visuels de lancement Product Hunt : a televerser sur la plateforme, pas a servir ici.
+producthunt/
+
+# IMPORTANT : config.js est exclu de git (.gitignore) mais le site NE FONCTIONNE PAS
+# sans lui. On l'autorise explicitement pour qu'il parte bien dans le deploiement.
+!config.js

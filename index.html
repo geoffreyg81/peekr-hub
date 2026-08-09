@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<!-- ------------------------------------------------------------------
+     Les balises ci-dessous doivent rester en dur : les robots des
+     reseaux sociaux ne lisent pas le JavaScript. Remplace le domaine
+     par le tien si tu reutilises ce modele.
+     Tout le reste du contenu vient de config.js.
+     ------------------------------------------------------------------ -->
+<title>Peekr · Tous nos produits</title>
+<meta name="description" content="Le hub de toutes nos applications.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Peekr · Tous nos produits">
+<meta property="og:description" content="Toutes nos applications au même endroit.">
+<meta property="og:url" content="https://links.peekrapp.com/">
+<meta property="og:image" content="https://links.peekrapp.com/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+
+<link rel="icon" href="favicon.png" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+
+<style>
+  :root{
+    --bg:#08080b;
+    --bg-soft:#101016;
+    --card:#131319;
+    --card-hover:#1a1a22;
+    --border:#26262f;
+    --border-hover:#3a3a48;
+    --text:#f2f2f5;
+    --muted:#9a9aa8;
+    /* Ocre chaud repris du logo */
+    --accent:#c98a5e;
+    --accent-soft:rgba(201,138,94,.13);
+    --radius:16px;
+    --maxw:680px;
+  }
+
+  *{box-sizing:border-box}
+
+  html{-webkit-text-size-adjust:100%}
+
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,Helvetica,Arial,sans-serif;
+    line-height:1.55;
+    -webkit-font-smoothing:antialiased;
+  }
+
+  /* halo décoratif en haut de page */
+  body::before{
+    content:"";
+    position:fixed;
+    top:-30vh;
+    left:50%;
+    transform:translateX(-50%);
+    width:110vw;
+    height:60vh;
+    background:radial-gradient(50% 50% at 50% 50%,var(--accent-soft),transparent 70%);
+    pointer-events:none;
+    z-index:0;
+  }
+
+  .wrap{
+    position:relative;
+    z-index:1;
+    max-width:var(--maxw);
+    margin:0 auto;
+    padding:26px 20px 72px;
+  }
+
+  /* ---------- Sélecteur de langue ---------- */
+  .lang{
+    display:flex;
+    justify-content:flex-end;
+    gap:4px;
+    margin-bottom:20px;
+    min-height:31px;
+  }
+
+  .lang button{
+    font:inherit;
+    font-size:12px;
+    font-weight:600;
+    letter-spacing:.5px;
+    color:var(--muted);
+    background:transparent;
+    border:1px solid var(--border);
+    border-radius:8px;
+    padding:5px 11px;
+    cursor:pointer;
+    transition:color .18s ease,border-color .18s ease,background .18s ease;
+  }
+  .lang button:hover{color:var(--text);border-color:var(--border-hover)}
+  .lang button[aria-pressed="true"]{
+    color:var(--text);
+    background:var(--bg-soft);
+    border-color:var(--border-hover);
+  }
+  .lang button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+  /* ---------- En-tête ---------- */
+  header{text-align:center;margin-bottom:44px}
+
+  /* Le logo est un carré crème : on l'affiche tel quel, arrondi,
+     avec un halo discret pour l'asseoir sur le fond sombre. */
+  .logo{
+    width:88px;
+    height:88px;
+    margin:0 auto 20px;
+    border-radius:24px;
+    overflow:hidden;
+    box-shadow:0 0 0 1px rgba(255,255,255,.08), 0 14px 36px rgba(0,0,0,.55);
+  }
+  .logo img{width:100%;height:100%;object-fit:cover;display:block}
+
+  h1{
+    margin:0 0 10px;
+    font-size:31px;
+    font-weight:700;
+    letter-spacing:-.8px;
+  }
+
+  .tagline{
+    margin:0 auto;
+    max-width:440px;
+    color:var(--muted);
+    font-size:15.5px;
+  }
+
+  /* ---------- Liste des apps ---------- */
+  .section-label{
+    font-size:11.5px;
+    font-weight:600;
+    letter-spacing:1.4px;
+    text-transform:uppercase;
+    color:var(--muted);
+    margin:0 0 14px 4px;
+  }
+
+  .apps{display:flex;flex-direction:column;gap:12px;margin-bottom:44px}
+
+  .app{
+    display:flex;
+    align-items:center;
+    gap:15px;
+    padding:17px 18px;
+    background:var(--card);
+    border:1px solid var(--border);
+    border-radius:var(--radius);
+    text-decoration:none;
+    color:inherit;
+    transition:background .18s ease,border-color .18s ease,transform .18s ease;
+  }
+  .app:hover{
+    background:var(--card-hover);
+    border-color:var(--border-hover);
+    transform:translateY(-2px);
+  }
+  .app:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+
+  .app-icon{
+    flex:0 0 46px;
+    height:46px;
+    border-radius:13px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:21px;
+    background:var(--bg-soft);
+    border:1px solid var(--border);
+  }
+
+  .app-body{flex:1;min-width:0}
+
+  .app-name{
+    display:block;
+    font-weight:600;
+    font-size:16px;
+    letter-spacing:-.2px;
+  }
+
+  .app-desc{
+    display:block;
+    color:var(--muted);
+    font-size:13.5px;
+    line-height:1.4;
+    margin-top:2px;
+  }
+
+  .app-arrow{
+    flex:0 0 auto;
+    color:var(--muted);
+    transition:transform .18s ease,color .18s ease;
+  }
+  .app:hover .app-arrow{transform:translateX(3px);color:var(--text)}
+
+  /* ---------- Contact ---------- */
+  .contacts{display:flex;flex-direction:column;gap:9px;margin-bottom:40px}
+
+  .contact{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    padding:13px 16px;
+    background:transparent;
+    border:1px solid var(--border);
+    border-radius:12px;
+    text-decoration:none;
+    color:inherit;
+    font-size:14.5px;
+    transition:background .18s ease,border-color .18s ease;
+  }
+  .contact:hover{background:var(--bg-soft);border-color:var(--border-hover)}
+  .contact:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+
+  .contact-label{color:var(--muted);min-width:96px;font-size:13px}
+  .contact-value{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+  footer{
+    text-align:center;
+    color:var(--muted);
+    font-size:12.5px;
+    padding-top:26px;
+    border-top:1px solid var(--border);
+  }
+
+  .config-error{
+    max-width:520px;margin:80px auto;padding:22px 24px;
+    border:1px solid #5a3a3a;border-radius:14px;background:#1a1113;
+    color:#e8b4b4;font-size:14.5px;line-height:1.6;
+  }
+  .config-error code{color:#f2f2f5}
+
+  @media (max-width:480px){
+    .wrap{padding:20px 16px 56px}
+    h1{font-size:26px}
+    .app{padding:15px}
+    .app-icon{flex-basis:42px;height:42px;font-size:19px}
+    .contact{flex-direction:column;align-items:flex-start;gap:2px}
+    .contact-label{min-width:0}
+  }
+
+  @media (prefers-reduced-motion:reduce){
+    *{transition:none !important}
+  }
+</style>
+</head>
+<body>
+
+<div class="wrap" id="wrap">
+  <div class="lang" id="lang"></div>
+  <header>
+    <div class="logo"><img id="logo" alt="" width="256" height="256"></div>
+    <h1 id="brand"></h1>
+    <p class="tagline" id="tagline"></p>
+  </header>
+
+  <p class="section-label" id="appsLabel"></p>
+  <nav class="apps" id="apps"></nav>
+
+  <p class="section-label" id="contactLabel"></p>
+  <div class="contacts" id="contacts"></div>
+
+  <footer id="footer"></footer>
+</div>
+
+<script src="config.js"></script>
+<script>
+(function(){
+  "use strict";
+
+  var S = window.SITE;
+
+  // Sans configuration, on explique plutot que d'afficher une page vide.
+  if(!S){
+    document.getElementById("wrap").innerHTML =
+      '<div class="config-error"><b>Configuration manquante.</b><br>' +
+      'Copie <code>config.example.js</code> vers <code>config.js</code>, ' +
+      'puis renseigne tes liens et tes coordonnees.</div>';
+    return;
+  }
+
+  var KEY   = S.storageKey || "site-lang";
+  var LANGS = S.langs || ["en"];
+  var el    = function(id){ return document.getElementById(id); };
+
+  function t(value, lang){
+    // Une valeur peut etre une simple chaine ou un objet { fr:..., en:... }
+    if(value == null) return "";
+    if(typeof value === "string") return value;
+    return value[lang] || value[LANGS[0]] || "";
+  }
+
+  // ---------- Construction unique du squelette ----------
+  LANGS.forEach(function(code){
+    var b = document.createElement("button");
+    b.type = "button";
+    b.textContent = code.toUpperCase();
+    b.setAttribute("data-lang", code);
+    b.addEventListener("click", function(){
+      try{ localStorage.setItem(KEY, code); }catch(e){ /* navigation privee */ }
+      apply(code);
+    });
+    el("lang").appendChild(b);
+  });
+
+  el("logo").src = S.logo || "logo.png";
+  el("logo").alt = S.brand ? "Logo " + S.brand : "";
+  el("brand").textContent = S.brand || "";
+
+  (S.apps || []).forEach(function(app){
+    var a = document.createElement("a");
+    a.className = "app";
+    a.href = app.url;
+    a.target = "_blank";
+    a.rel = "noopener";
+    a.innerHTML =
+      '<span class="app-icon" aria-hidden="true"></span>' +
+      '<span class="app-body"><span class="app-name"></span>' +
+      '<span class="app-desc"></span></span>' +
+      '<span class="app-arrow" aria-hidden="true">↗</span>';
+    a.querySelector(".app-icon").textContent = app.icon || "";
+    a.querySelector(".app-name").textContent = app.name || "";
+    a.__desc = app.desc;
+    el("apps").appendChild(a);
+  });
+
+  (S.contacts || []).forEach(function(c){
+    var a = document.createElement("a");
+    a.className = "contact";
+    a.href = c.href;
+    if(/^https?:/.test(c.href)){ a.target = "_blank"; a.rel = "noopener"; }
+    a.innerHTML = '<span class="contact-label"></span><span class="contact-value"></span>';
+    a.querySelector(".contact-value").textContent = c.value || "";
+    a.__label = c.label;
+    el("contacts").appendChild(a);
+  });
+
+  // ---------- Application d'une langue ----------
+  function apply(lang){
+    var ui = (S.ui && S.ui[lang]) || {};
+
+    document.documentElement.lang = lang;
+    if(ui.title) document.title = ui.title;
+
+    el("tagline").textContent      = ui.tagline || "";
+    el("appsLabel").textContent    = ui.appsLabel || "";
+    el("contactLabel").textContent = ui.contactLabel || "";
+
+    el("footer").textContent =
+      "© " + new Date().getFullYear() + " " + (S.brand || "") +
+      (ui.rights ? ". " + ui.rights : "");
+
+    Array.prototype.forEach.call(el("apps").children, function(a){
+      a.querySelector(".app-desc").textContent = t(a.__desc, lang);
+    });
+    Array.prototype.forEach.call(el("contacts").children, function(a){
+      a.querySelector(".contact-label").textContent = t(a.__label, lang);
+    });
+
+    Array.prototype.forEach.call(el("lang").children, function(b){
+      b.setAttribute("aria-pressed", String(b.getAttribute("data-lang") === lang));
+    });
+  }
+
+  // Priorite : choix memorise par le visiteur, sinon langue du navigateur.
+  function detect(){
+    try{
+      var saved = localStorage.getItem(KEY);
+      if(LANGS.indexOf(saved) !== -1) return saved;
+    }catch(e){ /* localStorage bloque : on retombe sur la detection */ }
+
+    var prefs = navigator.languages || [navigator.language || ""];
+    for(var i = 0; i < prefs.length; i++){
+      var short = String(prefs[i]).toLowerCase().split("-")[0];
+      if(LANGS.indexOf(short) !== -1) return short;
+    }
+    return S.defaultLang || LANGS[LANGS.length - 1];
+  }
+
+  apply(detect());
+})();
+</script>
+</body>
+</html>
