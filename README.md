@@ -28,7 +28,7 @@ analytics, and the useful parts behind a monthly fee. This is the opposite: abou
 ## Getting started
 
 ```bash
-git clone https://github.com/YOUR-USERNAME/peekr-hub.git
+git clone https://github.com/geoffreyg81/peekr-hub.git
 cd peekr-hub
 cp config.example.js config.js
 ```

@@ -1,0 +1,7 @@
+# Normalise les fins de ligne : LF dans le depot, natif dans la copie locale.
+# Sans ca, git avertit a chaque ajout sur Windows.
+* text=auto eol=lf
+
+# Fichiers binaires : ne jamais y toucher.
+*.png binary
+*.mp4 binary
