@@ -5,6 +5,10 @@ window.SITE = {
   brand: 'Your Brand',
   logo: 'logo.png',
 
+  // Set to true only if you deploy on Vercel and enable Web Analytics
+  // in the dashboard. Off by default: no script, nothing measured.
+  analytics: false,
+
   // Where the visitor's language choice is remembered.
   storageKey: 'site-lang',
 

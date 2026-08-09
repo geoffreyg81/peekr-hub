@@ -51,6 +51,8 @@
   input:focus,textarea:focus{outline:none;border-color:var(--accent)}
   textarea{resize:vertical;min-height:58px}
   .hint{font-size:12px;color:var(--muted);margin-top:5px}
+  label.inline{display:flex;align-items:center;gap:9px;color:var(--text);font-size:14px}
+  label.inline input{width:auto;accent-color:var(--accent)}
 
   .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
   .grid-icon{display:grid;grid-template-columns:74px 1fr;gap:12px}
@@ -156,6 +158,9 @@
       <label>Fallback language</label>
       <input id="defaultLang">
       <p class="hint">Used when the visitor's browser language isn't one you offer.</p>
+
+      <label class="inline"><input type="checkbox" id="analytics"> Vercel Web Analytics</label>
+      <p class="hint">Off by default. Only works if you deploy on Vercel and switch it on there too.</p>
     </fieldset>
 
     <fieldset>
@@ -198,6 +203,7 @@ const $ = (id) => document.getElementById(id);
 const state = {
   brand: 'Your Brand',
   logo: 'logo.png',
+  analytics: false,
   storageKey: 'site-lang',
   langs: ['en'],
   defaultLang: 'en',
@@ -429,6 +435,7 @@ function serialize() {
   const out = {
     brand: state.brand,
     logo: state.logo,
+    analytics: state.analytics,
     storageKey: state.storageKey,
     langs: state.langs,
     defaultLang: state.defaultLang,
@@ -470,6 +477,7 @@ $('brand').value = state.brand;
 $('logo').value = state.logo;
 $('langs').value = state.langs.join(', ');
 $('defaultLang').value = state.defaultLang;
+$('analytics').checked = state.analytics;
 
 $('brand').addEventListener('input', (e) => {
   state.brand = e.target.value;
@@ -481,6 +489,10 @@ $('logo').addEventListener('input', (e) => {
 });
 $('defaultLang').addEventListener('input', (e) => {
   state.defaultLang = e.target.value.trim();
+  refresh();
+});
+$('analytics').addEventListener('change', (e) => {
+  state.analytics = e.target.checked;
   refresh();
 });
 $('langs').addEventListener('input', (e) => {

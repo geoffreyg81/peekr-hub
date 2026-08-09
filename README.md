@@ -62,6 +62,15 @@ reach the repo, which means it is not there if you deploy from a Git integration
 Deploy from the CLI, or commit a config you're happy to make public.
 `.vercelignore` already re-includes it with `!config.js` for CLI deploys.
 
+## Analytics
+
+There are none, and nothing is loaded by default.
+
+If you deploy on Vercel and want page views, enable Web Analytics in the project
+dashboard and set `analytics: true` in your `config.js`. That injects Vercel's
+first-party, cookieless script. Leave it out and the page stays exactly as it is:
+no measurement, no third parties, no cookies.
+
 ## Link previews
 
 The `<title>` and `og:` tags at the top of `index.html` are hardcoded, because

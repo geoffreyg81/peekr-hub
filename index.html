@@ -317,6 +317,16 @@ const load = (src) =>
 function build(demo) {
   const site = window.SITE;
 
+  // Off unless your own config.js opts in. Vercel Web Analytics is
+  // first-party and cookieless, but it is still a measurement script,
+  // so the template ships without it.
+  if (site.analytics) {
+    const s = document.createElement('script');
+    s.defer = true;
+    s.src = '/_vercel/insights/script.js';
+    document.head.append(s);
+  }
+
   if (demo) {
     const b = document.createElement('div');
     b.className = 'demo-banner';
