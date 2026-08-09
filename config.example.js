@@ -1,76 +1,70 @@
-/* ====================================================================
-   Copie ce fichier vers config.js, puis remplace les valeurs.
-   config.js est ignore par git : tes donnees restent chez toi.
-
-   Copy this file to config.js, then replace the values.
-   config.js is git-ignored, so your data never leaves your machine.
-   ==================================================================== */
+/* Copy this file to config.js and put your own values in.
+   config.js is git-ignored, so nothing personal ends up in the repo. */
 
 window.SITE = {
-  brand: "Your Brand",
-  logo: "logo.png",
+  brand: 'Your Brand',
+  logo: 'logo.png',
 
-  // Cle de stockage du choix de langue du visiteur.
-  storageKey: "site-lang",
+  // Where the visitor's language choice is remembered.
+  storageKey: 'site-lang',
 
-  // Langues proposees. Le selecteur se construit tout seul a partir
-  // de cette liste : ajoute "es", "de"... et remplis ui + desc + label.
-  langs: ["fr", "en"],
+  // The switch is built from this list. Add "es", "de"… and fill in
+  // the matching ui block plus every desc and label below.
+  langs: ['fr', 'en'],
 
-  // Langue utilisee quand celle du navigateur n'est pas dans la liste.
-  defaultLang: "en",
+  // Used when the browser language isn't one you offer.
+  defaultLang: 'en',
 
   ui: {
     fr: {
-      title:        "Votre marque · Tous nos produits",
-      tagline:      "Une phrase qui dit ce que vous faites et pour qui.",
-      appsLabel:    "Nos applications",
-      contactLabel: "Nous contacter",
-      rights:       "Tous droits réservés.",
+      title: 'Votre marque · Tous nos produits',
+      tagline: 'Une phrase qui dit ce que vous faites et pour qui.',
+      appsLabel: 'Nos applications',
+      contactLabel: 'Nous contacter',
+      rights: 'Tous droits réservés.',
     },
     en: {
-      title:        "Your Brand · All our products",
-      tagline:      "One sentence saying what you build and who for.",
-      appsLabel:    "Our apps",
-      contactLabel: "Get in touch",
-      rights:       "All rights reserved.",
+      title: 'Your Brand · All our products',
+      tagline: 'One sentence saying what you build and who for.',
+      appsLabel: 'Our apps',
+      contactLabel: 'Get in touch',
+      rights: 'All rights reserved.',
     },
   },
 
-  // Un objet par lien. L'ordre affiche est l'ordre de ce tableau.
+  // Displayed in this order.
   apps: [
     {
-      icon: "🚀",
-      name: "First product",
-      url:  "https://example.com",
+      icon: '🚀',
+      name: 'First product',
+      url: 'https://example.com',
       desc: {
-        fr: "Ce que fait ce produit, en une ligne.",
-        en: "What this product does, in one line.",
+        fr: 'Ce que fait ce produit, en une ligne.',
+        en: 'What this product does, in one line.',
       },
     },
     {
-      icon: "🧰",
-      name: "Second product",
-      url:  "https://example.org",
+      icon: '🧰',
+      name: 'Second product',
+      url: 'https://example.org',
       desc: {
-        fr: "Ce que fait ce produit, en une ligne.",
-        en: "What this product does, in one line.",
+        fr: 'Ce que fait ce produit, en une ligne.',
+        en: 'What this product does, in one line.',
       },
     },
   ],
 
-  // "label" accepte une chaine simple si elle est identique dans
-  // toutes les langues (ex. "LinkedIn").
+  // label takes a plain string when it reads the same in every language.
   contacts: [
     {
-      label: { fr: "Général", en: "General" },
-      value: "hello@example.com",
-      href:  "mailto:hello@example.com",
+      label: { fr: 'Général', en: 'General' },
+      value: 'hello@example.com',
+      href: 'mailto:hello@example.com',
     },
     {
-      label: "LinkedIn",
-      value: "Your Name",
-      href:  "https://www.linkedin.com/in/your-handle/",
+      label: 'LinkedIn',
+      value: 'Your Name',
+      href: 'https://www.linkedin.com/in/your-handle/',
     },
   ],
 };

@@ -4,12 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 
-<!-- ------------------------------------------------------------------
-     Les balises ci-dessous doivent rester en dur : les robots des
-     reseaux sociaux ne lisent pas le JavaScript. Remplace le domaine
-     par le tien si tu reutilises ce modele.
-     Tout le reste du contenu vient de config.js.
-     ------------------------------------------------------------------ -->
+<!-- Hardcoded on purpose: social crawlers don't run JavaScript.
+     Swap in your own domain. Everything else comes from config.js. -->
 <title>Peekr · Tous nos produits</title>
 <meta name="description" content="Le hub de toutes nos applications.">
 <meta property="og:type" content="website">
@@ -32,7 +28,7 @@
     --border-hover:#3a3a48;
     --text:#f2f2f5;
     --muted:#9a9aa8;
-    /* Ocre chaud repris du logo */
+    /* warm ochre, sampled from the logo */
     --accent:#c98a5e;
     --accent-soft:rgba(201,138,94,.13);
     --radius:16px;
@@ -52,7 +48,7 @@
     -webkit-font-smoothing:antialiased;
   }
 
-  /* halo décoratif en haut de page */
+  /* soft glow behind the header */
   body::before{
     content:"";
     position:fixed;
@@ -74,7 +70,7 @@
     padding:26px 20px 72px;
   }
 
-  /* ---------- Sélecteur de langue ---------- */
+  /* ---------- language switch ---------- */
   .lang{
     display:flex;
     justify-content:flex-end;
@@ -104,11 +100,11 @@
   }
   .lang button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 
-  /* ---------- En-tête ---------- */
+  /* ---------- header ---------- */
   header{text-align:center;margin-bottom:44px}
 
-  /* Le logo est un carré crème : on l'affiche tel quel, arrondi,
-     avec un halo discret pour l'asseoir sur le fond sombre. */
+  /* The logo ships as a cream square: round it off and lift it
+     off the dark background with a faint ring. */
   .logo{
     width:88px;
     height:88px;
@@ -133,7 +129,7 @@
     font-size:15.5px;
   }
 
-  /* ---------- Liste des apps ---------- */
+  /* ---------- app list ---------- */
   .section-label{
     font-size:11.5px;
     font-weight:600;
@@ -200,7 +196,7 @@
   }
   .app:hover .app-arrow{transform:translateX(3px);color:var(--text)}
 
-  /* ---------- Contact ---------- */
+  /* ---------- contact ---------- */
   .contacts{display:flex;flex-direction:column;gap:9px;margin-bottom:40px}
 
   .contact{
@@ -272,120 +268,116 @@
 
 <script src="config.js"></script>
 <script>
-(function(){
-  "use strict";
+const site = window.SITE;
+const $ = (id) => document.getElementById(id);
 
-  var S = window.SITE;
+if (!site) {
+  $('wrap').innerHTML =
+    '<div class="config-error"><b>No configuration found.</b><br>' +
+    'Copy <code>config.example.js</code> to <code>config.js</code>, ' +
+    'then fill in your own links.</div>';
+} else {
+  build();
+}
 
-  // Sans configuration, on explique plutot que d'afficher une page vide.
-  if(!S){
-    document.getElementById("wrap").innerHTML =
-      '<div class="config-error"><b>Configuration manquante.</b><br>' +
-      'Copie <code>config.example.js</code> vers <code>config.js</code>, ' +
-      'puis renseigne tes liens et tes coordonnees.</div>';
-    return;
-  }
+function build() {
+  const langs = site.langs ?? ['en'];
+  const storeKey = site.storageKey ?? 'site-lang';
 
-  var KEY   = S.storageKey || "site-lang";
-  var LANGS = S.langs || ["en"];
-  var el    = function(id){ return document.getElementById(id); };
+  // A translatable value is either a plain string or { fr: …, en: … }
+  const text = (v, lang) =>
+    typeof v === 'string' ? v : v?.[lang] ?? v?.[langs[0]] ?? '';
 
-  function t(value, lang){
-    // Une valeur peut etre une simple chaine ou un objet { fr:..., en:... }
-    if(value == null) return "";
-    if(typeof value === "string") return value;
-    return value[lang] || value[LANGS[0]] || "";
-  }
+  const apply = (lang) => {
+    const ui = site.ui?.[lang] ?? {};
 
-  // ---------- Construction unique du squelette ----------
-  LANGS.forEach(function(code){
-    var b = document.createElement("button");
-    b.type = "button";
+    document.documentElement.lang = lang;
+    if (ui.title) document.title = ui.title;
+
+    $('tagline').textContent = ui.tagline ?? '';
+    $('appsLabel').textContent = ui.appsLabel ?? '';
+    $('contactLabel').textContent = ui.contactLabel ?? '';
+    $('footer').textContent =
+      `© ${new Date().getFullYear()} ${site.brand ?? ''}` +
+      (ui.rights ? `. ${ui.rights}` : '');
+
+    for (const a of $('apps').children) {
+      a.querySelector('.app-desc').textContent = text(a.i18nDesc, lang);
+    }
+    for (const a of $('contacts').children) {
+      a.querySelector('.contact-label').textContent = text(a.i18nLabel, lang);
+    }
+    for (const b of $('lang').children) {
+      b.setAttribute('aria-pressed', b.dataset.lang === lang);
+    }
+  };
+
+  for (const code of langs) {
+    const b = document.createElement('button');
+    b.type = 'button';
     b.textContent = code.toUpperCase();
-    b.setAttribute("data-lang", code);
-    b.addEventListener("click", function(){
-      try{ localStorage.setItem(KEY, code); }catch(e){ /* navigation privee */ }
+    b.dataset.lang = code;
+    b.addEventListener('click', () => {
+      try {
+        localStorage.setItem(storeKey, code);
+      } catch {} // private browsing
       apply(code);
     });
-    el("lang").appendChild(b);
-  });
+    $('lang').append(b);
+  }
 
-  el("logo").src = S.logo || "logo.png";
-  el("logo").alt = S.brand ? "Logo " + S.brand : "";
-  el("brand").textContent = S.brand || "";
+  $('logo').src = site.logo ?? 'logo.png';
+  $('logo').alt = site.brand ? `${site.brand} logo` : '';
+  $('brand').textContent = site.brand ?? '';
 
-  (S.apps || []).forEach(function(app){
-    var a = document.createElement("a");
-    a.className = "app";
+  for (const app of site.apps ?? []) {
+    const a = document.createElement('a');
+    a.className = 'app';
     a.href = app.url;
-    a.target = "_blank";
-    a.rel = "noopener";
+    a.target = '_blank';
+    a.rel = 'noopener';
+    // Skeleton then textContent, so a stray < in a config value cannot inject
     a.innerHTML =
       '<span class="app-icon" aria-hidden="true"></span>' +
       '<span class="app-body"><span class="app-name"></span>' +
       '<span class="app-desc"></span></span>' +
       '<span class="app-arrow" aria-hidden="true">↗</span>';
-    a.querySelector(".app-icon").textContent = app.icon || "";
-    a.querySelector(".app-name").textContent = app.name || "";
-    a.__desc = app.desc;
-    el("apps").appendChild(a);
-  });
+    a.querySelector('.app-icon').textContent = app.icon ?? '';
+    a.querySelector('.app-name').textContent = app.name ?? '';
+    a.i18nDesc = app.desc;
+    $('apps').append(a);
+  }
 
-  (S.contacts || []).forEach(function(c){
-    var a = document.createElement("a");
-    a.className = "contact";
+  for (const c of site.contacts ?? []) {
+    const a = document.createElement('a');
+    a.className = 'contact';
     a.href = c.href;
-    if(/^https?:/.test(c.href)){ a.target = "_blank"; a.rel = "noopener"; }
-    a.innerHTML = '<span class="contact-label"></span><span class="contact-value"></span>';
-    a.querySelector(".contact-value").textContent = c.value || "";
-    a.__label = c.label;
-    el("contacts").appendChild(a);
-  });
-
-  // ---------- Application d'une langue ----------
-  function apply(lang){
-    var ui = (S.ui && S.ui[lang]) || {};
-
-    document.documentElement.lang = lang;
-    if(ui.title) document.title = ui.title;
-
-    el("tagline").textContent      = ui.tagline || "";
-    el("appsLabel").textContent    = ui.appsLabel || "";
-    el("contactLabel").textContent = ui.contactLabel || "";
-
-    el("footer").textContent =
-      "© " + new Date().getFullYear() + " " + (S.brand || "") +
-      (ui.rights ? ". " + ui.rights : "");
-
-    Array.prototype.forEach.call(el("apps").children, function(a){
-      a.querySelector(".app-desc").textContent = t(a.__desc, lang);
-    });
-    Array.prototype.forEach.call(el("contacts").children, function(a){
-      a.querySelector(".contact-label").textContent = t(a.__label, lang);
-    });
-
-    Array.prototype.forEach.call(el("lang").children, function(b){
-      b.setAttribute("aria-pressed", String(b.getAttribute("data-lang") === lang));
-    });
-  }
-
-  // Priorite : choix memorise par le visiteur, sinon langue du navigateur.
-  function detect(){
-    try{
-      var saved = localStorage.getItem(KEY);
-      if(LANGS.indexOf(saved) !== -1) return saved;
-    }catch(e){ /* localStorage bloque : on retombe sur la detection */ }
-
-    var prefs = navigator.languages || [navigator.language || ""];
-    for(var i = 0; i < prefs.length; i++){
-      var short = String(prefs[i]).toLowerCase().split("-")[0];
-      if(LANGS.indexOf(short) !== -1) return short;
+    if (c.href?.startsWith('http')) {
+      a.target = '_blank';
+      a.rel = 'noopener';
     }
-    return S.defaultLang || LANGS[LANGS.length - 1];
+    a.innerHTML = '<span class="contact-label"></span><span class="contact-value"></span>';
+    a.querySelector('.contact-value').textContent = c.value ?? '';
+    a.i18nLabel = c.label;
+    $('contacts').append(a);
   }
 
-  apply(detect());
-})();
+  const saved = (() => {
+    try {
+      return localStorage.getItem(storeKey);
+    } catch {
+      return null;
+    }
+  })();
+
+  const fromBrowser = (navigator.languages ?? [navigator.language ?? ''])
+    .map((l) => l.toLowerCase().split('-')[0])
+    .find((l) => langs.includes(l));
+
+  apply(
+    langs.includes(saved) ? saved : fromBrowser ?? site.defaultLang ?? langs.at(-1)
+  );
+}
 </script>
 </body>
 </html>
