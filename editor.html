@@ -53,6 +53,11 @@
   .hint{font-size:12px;color:var(--muted);margin-top:5px}
   label.inline{display:flex;align-items:center;gap:9px;color:var(--text);font-size:14px}
   label.inline input{width:auto;accent-color:var(--accent)}
+  .sub{
+    font-size:11px;font-weight:700;letter-spacing:1.3px;text-transform:uppercase;
+    color:var(--muted);margin:22px 0 12px;padding-bottom:8px;border-bottom:1px solid var(--border);
+  }
+  .sub:first-of-type{margin-top:0}
 
   .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
   .grid-icon{display:grid;grid-template-columns:74px 1fr;gap:12px}
@@ -96,8 +101,23 @@
     overflow:hidden;color:#3a3020;font-weight:700;font-size:24px;
   }
   .pv-logo img{width:100%;height:100%;object-fit:cover}
-  .pv-brand{font-size:24px;font-weight:700;letter-spacing:-.6px}
-  .pv-tag{color:var(--muted);font-size:13.5px;margin-top:7px}
+  .pv-eye{
+    display:inline-block;font-size:10px;font-weight:700;letter-spacing:1.4px;
+    text-transform:uppercase;color:var(--accent);margin-bottom:12px;
+    border:1px solid rgba(201,138,94,.34);background:rgba(201,138,94,.09);
+    padding:5px 12px;border-radius:999px;
+  }
+  .pv-brand{font-size:26px;font-weight:700;letter-spacing:-.9px;line-height:1.08}
+  .pv-accent{
+    background:linear-gradient(100deg,#eaa974,#c98a5e 46%,#9fae82);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+  .pv-tag{color:var(--muted);font-size:13.5px;margin-top:11px}
+  .pv-chip{
+    font-size:9.5px;font-weight:700;letter-spacing:1px;text-transform:uppercase;
+    color:var(--muted);border:1px solid var(--border);border-radius:6px;
+    padding:3px 7px;white-space:nowrap;align-self:flex-start;
+  }
   .pv-label{
     font-size:10.5px;font-weight:600;letter-spacing:1.3px;text-transform:uppercase;
     color:var(--muted);margin:0 0 10px 3px;
@@ -166,6 +186,12 @@
     <fieldset>
       <legend>Wording</legend>
       <div class="langtabs" id="uitabs"></div>
+      <p class="hint" style="margin:-6px 0 16px">Editing the <b id="activeCode">EN</b> version.</p>
+
+      <div class="sub">Hero</div>
+      <div id="herofields"></div>
+
+      <div class="sub">Section headings</div>
       <div id="uifields"></div>
     </fieldset>
 
@@ -207,12 +233,14 @@ const state = {
   storageKey: 'site-lang',
   langs: ['en'],
   defaultLang: 'en',
+  hero: { eyebrow: {}, title: {}, titleAccent: {}, lede: {}, ctas: [] },
   ui: {},
   apps: [
     {
       icon: '🚀',
       name: 'First product',
       url: 'https://example.com',
+      tag: {},
       desc: {},
     },
   ],
@@ -221,19 +249,42 @@ const state = {
   ],
 };
 
+const HERO_FIELDS = [
+  ['eyebrow', 'Small pill above the title', 'input'],
+  ['title', 'Headline, first line', 'input'],
+  ['titleAccent', 'Headline, second line (coloured)', 'input'],
+  ['lede', 'Paragraph under the headline', 'textarea'],
+];
+
+const DEFAULT_HERO = {
+  eyebrow: 'Independent studio',
+  title: 'We build tools',
+  titleAccent: 'made to last.',
+  lede: 'A sentence or two about what you build and who for.',
+};
+
 const UI_FIELDS = [
   ['title', 'Browser tab title', 'input'],
-  ['tagline', 'Tagline under the logo', 'textarea'],
-  ['appsLabel', 'Heading above your products', 'input'],
-  ['contactLabel', 'Heading above contacts', 'input'],
+  ['appsLabel', 'Products: short label', 'input'],
+  ['appsTitle', 'Products: heading', 'input'],
+  ['appsLede', 'Products: intro line', 'textarea'],
+  ['contactLabel', 'Contact: short label', 'input'],
+  ['contactTitle', 'Contact: heading', 'input'],
+  ['contactLede', 'Contact: intro line', 'textarea'],
+  ['visit', 'Link text on each card', 'input'],
   ['rights', 'Footer, after the year', 'input'],
 ];
 
 const DEFAULT_UI = {
   title: 'Your Brand · All our products',
   tagline: 'One sentence saying what you build and who for.',
-  appsLabel: 'Our apps',
-  contactLabel: 'Get in touch',
+  appsLabel: 'Products',
+  appsTitle: 'What we build',
+  appsLede: 'One line introducing the list.',
+  contactLabel: 'Contact',
+  contactTitle: 'Get in touch',
+  contactLede: 'A question, a partnership: we answer fast.',
+  visit: 'Explore',
   rights: 'All rights reserved.',
 };
 
@@ -243,19 +294,37 @@ let activeLang = 'en';
 function syncLangs() {
   for (const l of state.langs) {
     state.ui[l] ??= { ...DEFAULT_UI };
-    for (const a of state.apps) a.desc[l] ??= 'What this product does, in one line.';
+    for (const [k] of HERO_FIELDS) state.hero[k][l] ??= DEFAULT_HERO[k];
+    for (const a of state.apps) {
+      a.desc[l] ??= 'What this product does, in one line.';
+      a.tag[l] ??= 'Category';
+    }
     for (const c of state.contacts) c.label[l] ??= 'General';
   }
-  for (const key of Object.keys(state.ui)) {
-    if (!state.langs.includes(key)) delete state.ui[key];
-  }
+
+  const drop = (obj) => {
+    for (const k of Object.keys(obj)) if (!state.langs.includes(k)) delete obj[k];
+  };
+  drop(state.ui);
+  for (const [k] of HERO_FIELDS) drop(state.hero[k]);
   for (const a of state.apps) {
-    for (const k of Object.keys(a.desc)) if (!state.langs.includes(k)) delete a.desc[k];
+    drop(a.desc);
+    drop(a.tag);
   }
-  for (const c of state.contacts) {
-    for (const k of Object.keys(c.label)) if (!state.langs.includes(k)) delete c.label[k];
-  }
+  for (const c of state.contacts) drop(c.label);
+
   if (!state.langs.includes(activeLang)) activeLang = state.langs[0] ?? 'en';
+
+  // Two calls to action, aimed at the page's own sections.
+  state.hero.ctas = [
+    { label: { ...(state.hero.ctas[0]?.label ?? {}) }, href: '#products' },
+    { label: { ...(state.hero.ctas[1]?.label ?? {}) }, href: '#contact' },
+  ];
+  for (const l of state.langs) {
+    state.hero.ctas[0].label[l] ??= 'See our products';
+    state.hero.ctas[1].label[l] ??= 'Get in touch';
+  }
+  for (const c of state.hero.ctas) drop(c.label);
 }
 
 function field(labelText, value, onInput, type = 'input') {
@@ -288,6 +357,16 @@ function renderUi() {
       refresh();
     });
     tabs.append(b);
+  }
+
+  $('activeCode').textContent = activeLang.toUpperCase();
+
+  const hbox = $('herofields');
+  hbox.replaceChildren();
+  for (const [key, labelText, type] of HERO_FIELDS) {
+    hbox.append(
+      field(labelText, state.hero[key][activeLang], (v) => (state.hero[key][activeLang] = v), type)
+    );
   }
 
   const box = $('uifields');
@@ -333,7 +412,16 @@ function renderApps() {
       field('Name', app.name, (v) => (app.name = v))
     );
     row.append(pair);
-    row.append(field('Link', app.url, (v) => (app.url = v)));
+
+    const pair2 = document.createElement('div');
+    pair2.className = 'grid2';
+    pair2.append(
+      field('Link', app.url, (v) => (app.url = v)),
+      field(`Category (${activeLang.toUpperCase()})`, app.tag[activeLang],
+        (v) => (app.tag[activeLang] = v))
+    );
+    row.append(pair2);
+
     row.append(
       field(`Description (${activeLang.toUpperCase()})`, app.desc[activeLang],
         (v) => (app.desc[activeLang] = v), 'textarea')
@@ -378,7 +466,8 @@ function renderPreview() {
   const head = document.createElement('div');
   head.className = 'pv-head';
   head.innerHTML =
-    '<div class="pv-logo"></div><div class="pv-brand"></div><div class="pv-tag"></div>';
+    '<div class="pv-logo"></div><div class="pv-eye"></div>' +
+    '<div class="pv-brand"></div><div class="pv-tag"></div>';
   const logo = head.querySelector('.pv-logo');
   const img = document.createElement('img');
   img.src = state.logo || 'logo.png';
@@ -388,8 +477,24 @@ function renderPreview() {
     logo.textContent = (state.brand || '?').trim().charAt(0).toUpperCase();
   });
   logo.append(img);
-  head.querySelector('.pv-brand').textContent = state.brand;
-  head.querySelector('.pv-tag').textContent = ui.tagline ?? '';
+
+  const eye = head.querySelector('.pv-eye');
+  const eyeText = state.hero.eyebrow[activeLang] ?? '';
+  eye.textContent = eyeText;
+  eye.hidden = !eyeText;
+
+  const brand = head.querySelector('.pv-brand');
+  brand.textContent = state.hero.title[activeLang] ?? state.brand;
+  const accent = state.hero.titleAccent[activeLang];
+  if (accent) {
+    brand.append(document.createElement('br'));
+    const s = document.createElement('span');
+    s.className = 'pv-accent';
+    s.textContent = accent;
+    brand.append(s);
+  }
+
+  head.querySelector('.pv-tag').textContent = state.hero.lede[activeLang] ?? ui.tagline ?? '';
   pv.append(head);
 
   const l1 = document.createElement('p');
@@ -401,11 +506,14 @@ function renderPreview() {
     const d = document.createElement('div');
     d.className = 'pv-item';
     d.innerHTML =
-      '<span class="pv-ic"></span><span><span class="pv-name"></span>' +
-      '<span class="pv-desc" style="display:block"></span></span>';
+      '<span class="pv-ic"></span><span style="flex:1"><span class="pv-name"></span>' +
+      '<span class="pv-desc" style="display:block"></span></span><span class="pv-chip"></span>';
     d.querySelector('.pv-ic').textContent = a.icon;
     d.querySelector('.pv-name').textContent = a.name;
     d.querySelector('.pv-desc').textContent = a.desc[activeLang] ?? '';
+    const chip = d.querySelector('.pv-chip');
+    chip.textContent = a.tag[activeLang] ?? '';
+    chip.hidden = !chip.textContent;
     pv.append(d);
   }
 
@@ -439,11 +547,19 @@ function serialize() {
     storageKey: state.storageKey,
     langs: state.langs,
     defaultLang: state.defaultLang,
+    hero: {
+      eyebrow: collapse(state.hero.eyebrow),
+      title: collapse(state.hero.title),
+      titleAccent: collapse(state.hero.titleAccent),
+      lede: collapse(state.hero.lede),
+      ctas: state.hero.ctas.map((c) => ({ label: collapse(c.label), href: c.href })),
+    },
     ui: state.ui,
     apps: state.apps.map((a) => ({
       icon: a.icon,
       name: a.name,
       url: a.url,
+      tag: collapse(a.tag),
       desc: collapse(a.desc),
     })),
     contacts: state.contacts.map((c) => ({
@@ -505,7 +621,7 @@ $('langs').addEventListener('input', (e) => {
 });
 
 $('addApp').addEventListener('click', () => {
-  state.apps.push({ icon: '✨', name: 'New product', url: 'https://example.com', desc: {} });
+  state.apps.push({ icon: '✨', name: 'New product', url: 'https://example.com', tag: {}, desc: {} });
   syncLangs();
   renderApps();
   refresh();

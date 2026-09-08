@@ -1,7 +1,8 @@
 # Peekr Hub
 
-One link for all your apps, on your own domain. A single HTML file, no framework,
-no build step, no dependencies, no account, no tracking.
+A one-page company site for people who ship several things. Hero, product grid,
+approach, contact, footer, in two languages. A single HTML file: no framework, no
+build step, no dependencies, no account, no tracking.
 
 [Live example](https://links.peekrapp.com) · [MIT](LICENSE)
 
@@ -40,6 +41,23 @@ Drop your own files next to `index.html`, keeping the names:
 | `favicon.png` | browser tab |
 | `apple-touch-icon.png` | iOS home screen |
 | `og-image.png` | the preview when your link is shared (1200×630) |
+
+## What's on the page
+
+Every block reads from `config.js`, and the optional ones disappear when you
+leave them out:
+
+| Block | Config key | Optional |
+| --- | --- | --- |
+| Hero: pill, two-line headline, lede, two buttons | `hero` | yes |
+| Numbers strip | `stats` | yes |
+| Product cards, with category chip and hover tint | `apps` | no |
+| Approach: three cards | `values` | yes |
+| Contact cards | `contacts` | no |
+| Footer columns | built from `apps` + `contacts` | no |
+
+The editor covers the hero, products and contacts. `stats` and `values` are
+edited straight in `config.js`, which is three lines each.
 
 ## Languages
 
@@ -83,8 +101,10 @@ by hand. They're marked with a comment.
 index.html          the page: markup, styles, logic
 editor.html         visual builder for config.js
 config.example.js   template, also the demo fallback
-config.js           your details (git-ignored, you create it)
+config.js           your content (git-ignored, you create it)
 ```
+
+Roughly 25 KB of HTML, and one request for the config. Nothing else is loaded.
 
 ## Licence
 
