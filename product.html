@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<!-- One template for every product; the title is rewritten at runtime
+     from ?p=<slug>. Crawlers get the generic version below. -->
+<title>Peekr · Products</title>
+<meta name="description" content="The products we build at Peekr.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Peekr · Products">
+<meta property="og:description" content="The products we build at Peekr.">
+<meta property="og:image" content="https://links.peekrapp.com/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+
+<link rel="icon" href="favicon.png" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<a class="skip" href="#detail">Skip to content</a>
+
+<main>
+
+  <div class="shell page-top">
+    <nav class="crumbs rise">
+      <a href="index.html" id="crumbHome"></a>
+      <span class="sep">/</span>
+      <a href="index.html#products" id="crumbProducts"></a>
+      <span class="sep">/</span>
+      <span id="crumbName"></span>
+    </nav>
+
+    <div class="p-head rise">
+      <div class="p-mark" id="pIcon"></div>
+      <div style="flex:1;min-width:260px">
+        <div class="p-title-row">
+          <h1 id="pName"></h1>
+          <span class="tag" id="pTag" style="margin-left:0" hidden></span>
+        </div>
+        <p class="lede" id="pLede"></p>
+        <div class="cta left" id="pCta" style="margin-top:26px"></div>
+      </div>
+    </div>
+
+    <div class="facts rise" id="pFacts" hidden></div>
+  </div>
+
+  <section id="detail" class="tight" hidden>
+    <div class="shell">
+      <div class="sec-head rise">
+        <div class="kicker" id="fKicker"></div>
+        <h2 id="fTitle"></h2>
+      </div>
+      <div class="feats" id="pFeats"></div>
+    </div>
+  </section>
+
+  <section id="others" class="tight">
+    <div class="shell">
+      <div class="sec-head rise" style="margin-bottom:26px">
+        <div class="kicker" id="oKicker"></div>
+        <h2 id="oTitle" style="font-size:clamp(24px,3vw,32px)"></h2>
+      </div>
+      <div class="more rise" id="pMore"></div>
+    </div>
+  </section>
+
+</main>
+
+<script src="app.js"></script>
+<script>
+const $ = Hub.$;
+// Two entry points: product.html?p=numa works anywhere, including from
+// a local file, and /p/numa is the tidy URL vercel.json rewrites here.
+const fromPath = location.pathname.match(/\/p\/([^/]+)\/?$/)?.[1];
+const slug =
+  new URLSearchParams(location.search).get('p') ??
+  (fromPath ? decodeURIComponent(fromPath) : null);
+let current = null;
+
+Hub.boot(
+  (ctx) => {
+    const { apps, ui, t } = ctx;
+
+    // Unknown or missing slug: send the visitor back to the list.
+    current = apps.find((a) => a.slug === slug) ?? null;
+    if (!current) {
+      location.replace('index.html#products');
+      return;
+    }
+
+    const page = current.page ?? {};
+
+    $('crumbHome').textContent = ui.homeLabel ?? 'Home';
+    $('crumbProducts').textContent = ui.appsLabel ?? 'Products';
+    $('crumbName').textContent = current.name ?? '';
+
+    $('pIcon').textContent = current.icon ?? '';
+    $('pName').textContent = current.name ?? '';
+
+    const tag = $('pTag');
+    const tagText = t(current.tag);
+    tag.hidden = !tagText;
+    tag.textContent = tagText;
+
+    $('pLede').textContent = t(page.lede) || t(current.desc);
+
+    // buttons: open the product, then come back to the list
+    $('pCta').replaceChildren();
+    const open = document.createElement('a');
+    open.className = 'btn solid';
+    open.href = current.url;
+    open.target = '_blank';
+    open.rel = 'noopener';
+    open.textContent = (ui.openLabel ?? 'Open') + ' ' + (current.name ?? '');
+    $('pCta').append(open);
+
+    const back = document.createElement('a');
+    back.className = 'btn';
+    back.href = 'index.html#products';
+    back.textContent = ui.allProductsLabel ?? 'All products';
+    $('pCta').append(back);
+
+    // key/value strip
+    const facts = page.facts ?? [];
+    $('pFacts').replaceChildren();
+    $('pFacts').hidden = !facts.length;
+    for (const f of facts) {
+      const d = document.createElement('div');
+      d.className = 'fact';
+      d.innerHTML = '<span class="k"></span><span class="v"></span>';
+      d.querySelector('.k').textContent = t(f.k);
+      d.querySelector('.v').textContent = t(f.v);
+      $('pFacts').append(d);
+    }
+
+    // feature cards
+    const feats = page.features ?? [];
+    $('detail').hidden = !feats.length;
+    $('fKicker').textContent = ui.featuresLabel ?? '';
+    $('fTitle').textContent = t(page.featuresTitle) || ui.featuresTitle || '';
+    $('pFeats').replaceChildren();
+    for (const f of feats) {
+      const d = document.createElement('div');
+      d.className = 'feat rise';
+      d.innerHTML = '<div class="fic"></div><h3></h3><p></p>';
+      d.querySelector('.fic').textContent = f.icon ?? '•';
+      d.querySelector('h3').textContent = t(f.title);
+      d.querySelector('p').textContent = t(f.text);
+      $('pFeats').append(d);
+    }
+
+    // the rest of the range
+    $('oKicker').textContent = ui.appsLabel ?? '';
+    $('oTitle').textContent = ui.moreProductsTitle ?? '';
+    $('pMore').replaceChildren();
+    for (const a of apps) {
+      if (a.slug === current.slug) continue;
+      const el = document.createElement('a');
+      el.href = 'product.html?p=' + encodeURIComponent(a.slug);
+      el.innerHTML = '<span class="mi"></span><b></b>';
+      el.querySelector('.mi').textContent = a.icon ?? '';
+      el.querySelector('b').textContent = a.name ?? '';
+      $('pMore').append(el);
+    }
+  },
+  {
+    page: 'products',
+    title: (ctx) => {
+      if (!current) return ctx.ui.title;
+      const brand = ctx.site.brand ?? '';
+      // One product carries the company name; no point repeating it.
+      return current.name === brand ? current.name : current.name + ' · ' + brand;
+    },
+  }
+);
+</script>
+</body>
+</html>

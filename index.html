@@ -18,320 +18,11 @@
 
 <link rel="icon" href="favicon.png" type="image/png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-
-<style>
-  :root{
-    /* surfaces, deepest to raised */
-    --bg:#07070a;
-    --bg-1:#0c0c11;
-    --bg-2:#111119;
-    --card:#101017;
-    --card-2:#15151e;
-
-    --line:#20202a;
-    --line-2:#2e2e3b;
-
-    --text:#f4f4f8;
-    --text-2:#b6b6c4;
-    --muted:#83838f;
-
-    /* sampled from the watercolour logo */
-    --warm:#eaa974;
-    --accent:#c98a5e;
-    --sage:#9fae82;
-    --grad:linear-gradient(100deg,var(--warm),var(--accent) 46%,var(--sage));
-
-    --maxw:1120px;
-    --radius:18px;
-    --ease:cubic-bezier(.22,.7,.28,1);
-  }
-
-  *{box-sizing:border-box}
-  html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
-
-  body{
-    margin:0;
-    background:var(--bg);
-    color:var(--text);
-    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,Helvetica,Arial,sans-serif;
-    font-size:16px;
-    line-height:1.6;
-    -webkit-font-smoothing:antialiased;
-    overflow-x:hidden;
-  }
-
-  a{color:inherit;text-decoration:none}
-
-  .shell{max-width:var(--maxw);margin:0 auto;padding:0 28px}
-
-  .skip{
-    position:absolute;left:-9999px;top:12px;z-index:200;
-    background:var(--card-2);border:1px solid var(--line-2);
-    padding:10px 16px;border-radius:10px;
-  }
-  .skip:focus{left:16px}
-
-  ::selection{background:rgba(201,138,94,.32)}
-
-  /* ================= ambient background ================= */
-  .aura{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
-  .blob{position:absolute;border-radius:50%;filter:blur(120px);opacity:.55}
-  .blob.a{width:720px;height:720px;background:rgba(201,138,94,.30);top:-320px;left:-220px}
-  .blob.b{width:620px;height:620px;background:rgba(140,164,120,.20);top:32%;right:-280px}
-  .blob.c{width:560px;height:560px;background:rgba(201,138,94,.13);bottom:-260px;left:32%}
-  .grain{
-    position:absolute;inset:0;opacity:.5;
-    background-image:radial-gradient(rgba(255,255,255,.045) 1px,transparent 1px);
-    background-size:4px 4px;
-  }
-
-  main,header.bar,footer.foot{position:relative;z-index:1}
-
-  /* ================= top bar ================= */
-  header.bar{
-    position:sticky;top:0;z-index:100;
-    backdrop-filter:blur(14px);
-    background:rgba(7,7,10,.55);
-    border-bottom:1px solid transparent;
-    transition:background .25s var(--ease),border-color .25s var(--ease);
-  }
-  header.bar.stuck{background:rgba(7,7,10,.88);border-bottom-color:var(--line)}
-
-  .bar-in{display:flex;align-items:center;gap:20px;height:66px}
-
-  .wordmark{display:flex;align-items:center;gap:11px;margin-right:auto;font-weight:650;letter-spacing:-.3px}
-  .wordmark img{width:32px;height:32px;border-radius:10px;display:block}
-
-  nav.links{display:flex;gap:26px;font-size:14.5px;color:var(--text-2)}
-  nav.links a{transition:color .18s var(--ease)}
-  nav.links a:hover{color:var(--text)}
-
-  .lang{display:flex;gap:3px;padding:3px;border:1px solid var(--line);border-radius:11px}
-  .lang button{
-    font:inherit;font-size:11.5px;font-weight:650;letter-spacing:.6px;
-    color:var(--muted);background:none;border:0;border-radius:8px;
-    padding:5px 10px;cursor:pointer;transition:all .18s var(--ease);
-  }
-  .lang button:hover{color:var(--text)}
-  .lang button[aria-pressed="true"]{color:#1a1206;background:var(--accent)}
-
-  :focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:6px}
-
-  /* ================= hero ================= */
-  .hero{padding:clamp(70px,12vw,140px) 0 clamp(56px,8vw,96px);text-align:center}
-
-  .hero-mark{
-    width:clamp(84px,11vw,110px);aspect-ratio:1;margin:0 auto clamp(26px,4vw,38px);
-    border-radius:26px;overflow:hidden;
-    box-shadow:0 0 0 1px rgba(255,255,255,.09),0 26px 70px rgba(0,0,0,.6);
-  }
-  .hero-mark img{width:100%;height:100%;object-fit:cover;display:block}
-
-  .eyebrow{
-    display:inline-flex;align-items:center;gap:9px;
-    font-size:11.5px;font-weight:650;letter-spacing:1.7px;text-transform:uppercase;
-    color:var(--warm);
-    border:1px solid rgba(201,138,94,.34);background:rgba(201,138,94,.09);
-    padding:7px 15px;border-radius:999px;margin-bottom:24px;
-  }
-  .eyebrow .pip{width:6px;height:6px;border-radius:50%;background:var(--warm)}
-
-  h1{
-    margin:0;
-    font-size:clamp(38px,6.2vw,70px);
-    line-height:1.03;
-    letter-spacing:-2.4px;
-    font-weight:700;
-  }
-  .grad{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
-
-  .lede{
-    margin:22px auto 0;max-width:560px;
-    color:var(--text-2);font-size:clamp(16px,1.7vw,18.5px);
-  }
-
-  .cta{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:34px}
-  .btn{
-    display:inline-flex;align-items:center;gap:9px;
-    font-size:15px;font-weight:600;padding:13px 24px;border-radius:12px;
-    border:1px solid var(--line-2);background:var(--card-2);
-    transition:transform .18s var(--ease),border-color .18s var(--ease),background .18s var(--ease);
-  }
-  .btn:hover{transform:translateY(-2px);border-color:#454556;background:#1b1b25}
-  .btn.solid{
-    background:var(--grad);color:#191006;border-color:transparent;
-    box-shadow:0 12px 34px rgba(201,138,94,.24);
-  }
-  .btn.solid:hover{box-shadow:0 16px 42px rgba(201,138,94,.34)}
-
-  /* ================= stats ================= */
-  .stats{
-    display:grid;grid-template-columns:repeat(auto-fit,minmax(108px,1fr));
-    border:1px solid var(--line);border-radius:var(--radius);
-    background:linear-gradient(180deg,rgba(255,255,255,.026),transparent);
-    overflow:hidden;
-  }
-  .stat{padding:26px 22px;text-align:center;border-left:1px solid var(--line)}
-  .stat:first-child{border-left:0}
-  .stat b{display:block;font-size:clamp(26px,3.4vw,34px);font-weight:700;letter-spacing:-1.2px}
-  .stat span{display:block;margin-top:5px;font-size:13px;color:var(--muted)}
-
-  /* ================= sections ================= */
-  section{padding:clamp(64px,9vw,110px) 0}
-  .sec-head{max-width:620px;margin-bottom:clamp(34px,5vw,52px)}
-  .sec-head.mid{margin-left:auto;margin-right:auto;text-align:center}
-  .sec-head h2{
-    margin:14px 0 0;
-    font-size:clamp(28px,4vw,44px);line-height:1.1;letter-spacing:-1.6px;font-weight:700;
-  }
-  .sec-head p{margin:16px 0 0;color:var(--text-2);font-size:16.5px}
-  .kicker{
-    font-size:11.5px;font-weight:650;letter-spacing:1.7px;
-    text-transform:uppercase;color:var(--accent);
-  }
-
-  /* ================= product cards ================= */
-  .grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(320px,1fr))}
-
-  .prod{
-    position:relative;display:flex;flex-direction:column;
-    padding:26px 24px 22px;
-    background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
-    overflow:hidden;isolation:isolate;
-    transition:transform .3s var(--ease),border-color .3s var(--ease),background .3s var(--ease);
-  }
-  /* a soft wash of the product's own colour, revealed on hover */
-  .prod::before{
-    content:"";position:absolute;inset:0;z-index:-1;opacity:0;
-    background:radial-gradient(120% 90% at 12% -10%,var(--tint,rgba(201,138,94,.22)),transparent 62%);
-    transition:opacity .35s var(--ease);
-  }
-  .prod:hover{transform:translateY(-4px);border-color:var(--line-2);background:var(--card-2)}
-  .prod:hover::before{opacity:1}
-
-  .prod-top{display:flex;align-items:center;gap:14px;margin-bottom:18px}
-  .prod-ic{
-    flex:0 0 50px;height:50px;border-radius:15px;
-    display:flex;align-items:center;justify-content:center;font-size:23px;
-    background:var(--bg-2);border:1px solid var(--line);
-  }
-  .tag{
-    margin-left:auto;font-size:10.5px;font-weight:650;letter-spacing:1.1px;text-transform:uppercase;
-    color:var(--muted);border:1px solid var(--line);border-radius:7px;padding:4px 9px;white-space:nowrap;
-  }
-  .prod h3{margin:0;font-size:19.5px;font-weight:650;letter-spacing:-.4px}
-  .prod p{margin:9px 0 0;color:var(--text-2);font-size:14.5px;line-height:1.55;flex:1}
-
-  .visit{
-    display:inline-flex;align-items:center;gap:7px;margin-top:20px;
-    font-size:13.5px;font-weight:600;color:var(--warm);
-  }
-  .visit .arw{transition:transform .22s var(--ease)}
-  .prod:hover .visit .arw{transform:translate(3px,-3px)}
-
-  /* ================= approach ================= */
-  .vals{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
-  .val{
-    padding:28px 24px;border:1px solid var(--line);border-radius:var(--radius);
-    background:linear-gradient(180deg,rgba(255,255,255,.028),transparent);
-  }
-  .val .vic{
-    width:42px;height:42px;border-radius:12px;margin-bottom:16px;
-    display:flex;align-items:center;justify-content:center;font-size:20px;
-    background:rgba(201,138,94,.12);border:1px solid rgba(201,138,94,.26);
-  }
-  .val h3{margin:0;font-size:17.5px;font-weight:650;letter-spacing:-.3px}
-  .val p{margin:9px 0 0;color:var(--text-2);font-size:14.5px}
-
-  /* ================= contact ================= */
-  .contact-wrap{
-    border:1px solid var(--line);border-radius:24px;padding:clamp(30px,5vw,52px);
-    background:linear-gradient(160deg,rgba(201,138,94,.07),transparent 55%),var(--bg-1);
-  }
-  .cgrid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));margin-top:32px}
-  .ccard{
-    display:block;padding:19px 20px;border-radius:14px;
-    background:var(--card);border:1px solid var(--line);
-    transition:transform .2s var(--ease),border-color .2s var(--ease);
-  }
-  .ccard:hover{transform:translateY(-2px);border-color:var(--line-2)}
-  .ccard .k{font-size:12px;color:var(--muted);letter-spacing:.4px}
-  .ccard .v{margin-top:3px;font-size:15px;font-weight:550;word-break:break-word}
-
-  /* ================= footer ================= */
-  footer.foot{border-top:1px solid var(--line);padding:52px 0 40px}
-  .foot-grid{display:grid;gap:36px;grid-template-columns:1.4fr 1fr 1fr}
-  .foot-brand{display:flex;align-items:center;gap:11px;font-weight:650;margin-bottom:12px}
-  .foot-brand img{width:30px;height:30px;border-radius:9px}
-  .foot p{margin:0;color:var(--muted);font-size:14px;max-width:300px}
-  .foot h4{
-    margin:0 0 14px;font-size:11.5px;font-weight:650;letter-spacing:1.4px;
-    text-transform:uppercase;color:var(--muted);
-  }
-  .foot ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:9px}
-  .foot ul a{color:var(--text-2);font-size:14.5px;transition:color .18s var(--ease)}
-  .foot ul a:hover{color:var(--text)}
-  .foot-btm{
-    margin-top:44px;padding-top:22px;border-top:1px solid var(--line);
-    display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;
-    color:var(--muted);font-size:13px;
-  }
-
-  /* ================= notices ================= */
-  .demo-banner{
-    margin:14px auto 0;max-width:var(--maxw);
-    padding:11px 16px;border-radius:12px;text-align:center;font-size:13.5px;
-    border:1px solid rgba(201,138,94,.4);background:rgba(201,138,94,.11);color:#e8bd97;
-  }
-  .demo-banner code,.demo-banner a{color:var(--text)}
-  .config-error{
-    max-width:520px;margin:100px auto;padding:24px;
-    border:1px solid #5a3a3a;border-radius:16px;background:#1a1113;
-    color:#e8b4b4;font-size:15px;
-  }
-  .config-error code{color:var(--text)}
-
-  /* ================= reveal on scroll ================= */
-  .rise{opacity:0;transform:translateY(22px);transition:opacity .7s var(--ease),transform .7s var(--ease)}
-  .rise.in{opacity:1;transform:none}
-
-  @media (max-width:820px){
-    .foot-grid{grid-template-columns:1fr 1fr}
-    nav.links{display:none}
-  }
-  @media (max-width:560px){
-    .shell{padding:0 18px}
-    .bar-in{height:60px;gap:12px}
-    .stat{padding:20px 10px}
-    .stat span{font-size:11.5px;line-height:1.35}
-    .foot-grid{grid-template-columns:1fr}
-  }
-
-  @media (prefers-reduced-motion:reduce){
-    html{scroll-behavior:auto}
-    *{transition:none!important;animation:none!important}
-    .rise{opacity:1;transform:none}
-  }
-</style>
+<link rel="stylesheet" href="styles.css">
 </head>
 <body>
 
 <a class="skip" href="#products">Skip to products</a>
-
-<div class="aura" aria-hidden="true">
-  <div class="blob a"></div><div class="blob b"></div><div class="blob c"></div>
-  <div class="grain"></div>
-</div>
-
-<div id="notice"></div>
-
-<header class="bar" id="bar">
-  <div class="shell bar-in">
-    <a class="wordmark" href="#top"><img id="barLogo" alt=""><span id="barBrand"></span></a>
-    <nav class="links" id="navLinks"></nav>
-    <div class="lang" id="lang"></div>
-  </div>
-</header>
 
 <main id="top">
 
@@ -368,6 +59,16 @@
     </div>
   </section>
 
+  <section id="work" hidden>
+    <div class="shell">
+      <div class="band rise">
+        <h2 id="workTitle"></h2>
+        <p id="workLede"></p>
+        <div class="cta" id="workCta"></div>
+      </div>
+    </div>
+  </section>
+
   <section id="contact">
     <div class="shell">
       <div class="contact-wrap rise">
@@ -383,328 +84,151 @@
 
 </main>
 
-<footer class="foot">
-  <div class="shell">
-    <div class="foot-grid">
-      <div>
-        <div class="foot-brand"><img id="footLogo" alt=""><span id="footBrand"></span></div>
-        <p id="footNote"></p>
-      </div>
-      <div>
-        <h4 id="footProdH"></h4>
-        <ul id="footProds"></ul>
-      </div>
-      <div>
-        <h4 id="footCtH"></h4>
-        <ul id="footCts"></ul>
-      </div>
-    </div>
-    <div class="foot-btm">
-      <span id="footCopy"></span>
-      <span id="footTail"></span>
-    </div>
-  </div>
-</footer>
-
+<script src="app.js"></script>
 <script>
-const $ = (id) => document.getElementById(id);
+const $ = Hub.$;
+let built = false;
 
-const load = (src) =>
-  new Promise((resolve, reject) => {
-    const s = document.createElement('script');
-    s.src = src;
-    s.onload = resolve;
-    s.onerror = reject;
-    document.head.append(s);
-  });
-
-// config.js is git-ignored, so a fresh clone doesn't have one yet.
-// Fall back to the example so the page still renders something.
-(async () => {
-  let demo = false;
-
-  try {
-    await load('config.js');
-  } catch {}
-
-  if (!window.SITE) {
-    try {
-      await load('config.example.js');
-      demo = true;
-    } catch {}
-  }
-
-  if (!window.SITE) {
-    document.body.innerHTML =
-      '<div class="config-error"><b>No configuration found.</b><br>' +
-      'Copy <code>config.example.js</code> to <code>config.js</code>, ' +
-      'then fill in your own links.</div>';
-    return;
-  }
-
-  build(demo);
-})();
-
-function build(demo) {
-  const site = window.SITE;
-
-  // Off unless your own config.js opts in. Vercel Web Analytics is
-  // first-party and cookieless, but it is still a measurement script,
-  // so the template ships without it.
-  if (site.analytics) {
-    const s = document.createElement('script');
-    s.defer = true;
-    s.src = '/_vercel/insights/script.js';
-    document.head.append(s);
-  }
-
-  if (demo) {
-    $('notice').innerHTML =
-      '<div class="demo-banner">Demo content. Create <code>config.js</code> to make this yours: ' +
-      '<a href="editor.html">open the editor</a>.</div>';
-  }
-
-  const langs = site.langs ?? ['en'];
-  const storeKey = site.storageKey ?? 'site-lang';
-  const logo = site.logo ?? 'logo.png';
-
-  const apps = site.apps ?? [];
-  const contacts = site.contacts ?? [];
+Hub.boot((ctx) => {
+  const { site, apps, contacts, ui, t } = ctx;
   const values = site.values ?? [];
   const stats = site.stats ?? [];
 
-  // A translatable value is either a plain string or { fr: …, en: … }
-  const text = (v, lang) =>
-    typeof v === 'string' ? v : v?.[lang] ?? v?.[langs[0]] ?? '';
-
-  for (const el of [$('barLogo'), $('heroLogo'), $('footLogo')]) el.src = logo;
-  $('barBrand').textContent = site.brand ?? '';
-  $('footBrand').textContent = site.brand ?? '';
-
   /* ---------- structure, built once ---------- */
+  if (!built) {
+    built = true;
+    $('heroLogo').src = site.logo ?? 'logo.png';
+    $('heroLogo').alt = site.brand ? site.brand + ' logo' : '';
 
-  for (const code of langs) {
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.textContent = code.toUpperCase();
-    b.dataset.lang = code;
-    b.addEventListener('click', () => {
-      try {
-        localStorage.setItem(storeKey, code);
-      } catch {} // private browsing
-      apply(code);
-    });
-    $('lang').append(b);
-  }
-
-  apps.forEach((app, i) => {
-    const a = document.createElement('a');
-    a.className = 'prod rise';
-    a.href = app.url;
-    a.target = '_blank';
-    a.rel = 'noopener';
-    if (app.tint) a.style.setProperty('--tint', app.tint);
-    // Skeleton then textContent, so a stray < in a config value cannot inject
-    a.innerHTML =
-      '<div class="prod-top"><span class="prod-ic"></span><span class="tag" hidden></span></div>' +
-      '<h3></h3><p></p>' +
-      '<span class="visit"><span class="lbl"></span><span class="arw">↗</span></span>';
-    a.querySelector('.prod-ic').textContent = app.icon ?? '';
-    a.querySelector('h3').textContent = app.name ?? '';
-    a.dataset.i = i;
-    $('apps').append(a);
-
-    const li = document.createElement('li');
-    const fl = document.createElement('a');
-    fl.href = app.url;
-    fl.target = '_blank';
-    fl.rel = 'noopener';
-    fl.textContent = app.name ?? '';
-    li.append(fl);
-    $('footProds').append(li);
-  });
-
-  values.forEach((v, i) => {
-    const d = document.createElement('div');
-    d.className = 'val rise';
-    d.innerHTML = '<div class="vic"></div><h3></h3><p></p>';
-    d.querySelector('.vic').textContent = v.icon ?? '';
-    d.dataset.i = i;
-    $('values').append(d);
-  });
-  if (values.length) $('approach').hidden = false;
-
-  stats.forEach((s, i) => {
-    const d = document.createElement('div');
-    d.className = 'stat';
-    d.innerHTML = '<b></b><span></span>';
-    d.querySelector('b').textContent = s.value ?? '';
-    d.dataset.i = i;
-    $('stats').append(d);
-  });
-  if (stats.length) $('stats').hidden = false;
-
-  contacts.forEach((c, i) => {
-    const a = document.createElement('a');
-    a.className = 'ccard';
-    a.href = c.href;
-    if (c.href?.startsWith('http')) {
-      a.target = '_blank';
-      a.rel = 'noopener';
-    }
-    a.innerHTML = '<span class="k"></span><span class="v" style="display:block"></span>';
-    a.querySelector('.v').textContent = c.value ?? '';
-    a.dataset.i = i;
-    $('contacts').append(a);
-
-    const li = document.createElement('li');
-    const fl = document.createElement('a');
-    fl.href = c.href;
-    fl.textContent = c.value ?? '';
-    li.append(fl);
-    $('footCts').append(li);
-  });
-
-  /* ---------- language ---------- */
-
-  function apply(lang) {
-    const ui = site.ui?.[lang] ?? {};
-    const hero = site.hero ?? {};
-
-    document.documentElement.lang = lang;
-    if (ui.title) document.title = ui.title;
-
-    const eyebrow = text(hero.eyebrow, lang);
-    $('heroEyebrow').hidden = !eyebrow;
-    if (eyebrow) $('heroEyebrow').lastElementChild.textContent = eyebrow;
-
-    // Hero heading: second half is tinted with the brand gradient.
-    const head = text(hero.title, lang) || site.brand || '';
-    const accentHalf = text(hero.titleAccent, lang);
-    $('heroTitle').replaceChildren(document.createTextNode(head));
-    if (accentHalf) {
-      $('heroTitle').append(document.createElement('br'));
-      const s = document.createElement('span');
-      s.className = 'grad';
-      s.textContent = accentHalf;
-      $('heroTitle').append(s);
-    }
-
-    $('heroLede').textContent = text(hero.lede, lang) || ui.tagline || '';
-
-    $('heroCta').replaceChildren();
-    (hero.ctas ?? []).forEach((c, i) => {
+    apps.forEach((app, i) => {
       const a = document.createElement('a');
-      a.className = i === 0 ? 'btn solid' : 'btn';
+      a.className = 'prod rise';
+      a.href = 'product.html?p=' + encodeURIComponent(app.slug);
+      if (app.tint) a.style.setProperty('--tint', app.tint);
+      // Skeleton then textContent, so a stray < in a config value cannot inject
+      a.innerHTML =
+        '<div class="prod-top"><span class="prod-ic"></span><span class="tag" hidden></span></div>' +
+        '<h3></h3><p></p>' +
+        '<span class="visit"><span class="lbl"></span><span class="arw">↗</span></span>';
+      a.querySelector('.prod-ic').textContent = app.icon ?? '';
+      a.querySelector('h3').textContent = app.name ?? '';
+      a.dataset.i = i;
+      $('apps').append(a);
+    });
+
+    values.forEach((v, i) => {
+      const d = document.createElement('div');
+      d.className = 'val rise';
+      d.innerHTML = '<div class="vic"></div><h3></h3><p></p>';
+      d.querySelector('.vic').textContent = v.icon ?? '';
+      d.dataset.i = i;
+      $('values').append(d);
+    });
+    if (values.length) $('approach').hidden = false;
+
+    stats.forEach((s, i) => {
+      const d = document.createElement('div');
+      d.className = 'stat';
+      d.innerHTML = '<b></b><span></span>';
+      d.querySelector('b').textContent = s.value ?? '';
+      d.dataset.i = i;
+      $('stats').append(d);
+    });
+    if (stats.length) $('stats').hidden = false;
+
+    contacts.forEach((c, i) => {
+      const a = document.createElement('a');
+      a.className = 'ccard';
       a.href = c.href;
       if (c.href?.startsWith('http')) {
         a.target = '_blank';
         a.rel = 'noopener';
       }
-      a.textContent = text(c.label, lang);
-      $('heroCta').append(a);
+      a.innerHTML = '<span class="k"></span><span class="v"></span>';
+      a.querySelector('.v').textContent = c.value ?? '';
+      a.dataset.i = i;
+      $('contacts').append(a);
     });
 
-    $('navLinks').replaceChildren();
-    for (const [href, label] of [
-      ['#products', ui.appsLabel],
-      ['#approach', values.length ? ui.valuesLabel : null],
-      ['#contact', ui.contactLabel],
-    ]) {
-      if (!label) continue;
-      const a = document.createElement('a');
-      a.href = href;
-      a.textContent = label;
-      $('navLinks').append(a);
-    }
-
-    $('prodKicker').textContent = ui.appsLabel ?? '';
-    $('prodTitle').textContent = ui.appsTitle ?? ui.appsLabel ?? '';
-    $('prodLede').textContent = ui.appsLede ?? '';
-    $('valKicker').textContent = ui.valuesLabel ?? '';
-    $('valTitle').textContent = ui.valuesTitle ?? '';
-    $('ctKicker').textContent = ui.contactLabel ?? '';
-    $('ctTitle').textContent = ui.contactTitle ?? ui.contactLabel ?? '';
-    $('ctLede').textContent = ui.contactLede ?? '';
-
-    for (const el of $('apps').children) {
-      const app = apps[+el.dataset.i];
-      el.querySelector('p').textContent = text(app.desc, lang);
-      const tag = el.querySelector('.tag');
-      const t = text(app.tag, lang);
-      tag.hidden = !t;
-      tag.textContent = t;
-      el.querySelector('.visit .lbl').textContent = ui.visit ?? 'Visit';
-    }
-    for (const el of $('values').children) {
-      const v = values[+el.dataset.i];
-      el.querySelector('h3').textContent = text(v.title, lang);
-      el.querySelector('p').textContent = text(v.text, lang);
-    }
-    for (const el of $('stats').children) {
-      el.querySelector('span').textContent = text(stats[+el.dataset.i].label, lang);
-    }
-    for (const el of $('contacts').children) {
-      el.querySelector('.k').textContent = text(contacts[+el.dataset.i].label, lang);
-    }
-
-    $('footNote').textContent = text(site.footNote, lang) || ui.tagline || '';
-    $('footProdH').textContent = ui.appsLabel ?? '';
-    $('footCtH').textContent = ui.contactLabel ?? '';
-    $('footCopy').textContent =
-      '© ' + new Date().getFullYear() + ' ' + (site.brand ?? '') +
-      (ui.rights ? '. ' + ui.rights : '');
-    $('footTail').textContent = text(site.footTail, lang);
-
-    for (const b of $('lang').children) {
-      b.setAttribute('aria-pressed', b.dataset.lang === lang);
-    }
+    if (site.services) $('work').hidden = false;
   }
 
-  const saved = (() => {
-    try {
-      return localStorage.getItem(storeKey);
-    } catch {
-      return null;
-    }
-  })();
+  /* ---------- text, refreshed on every language change ---------- */
+  const hero = site.hero ?? {};
 
-  const fromBrowser = (navigator.languages ?? [navigator.language ?? ''])
-    .map((l) => l.toLowerCase().split('-')[0])
-    .find((l) => langs.includes(l));
+  const eyebrow = t(hero.eyebrow);
+  $('heroEyebrow').hidden = !eyebrow;
+  if (eyebrow) $('heroEyebrow').lastElementChild.textContent = eyebrow;
 
-  apply(langs.includes(saved) ? saved : fromBrowser ?? site.defaultLang ?? langs.at(-1));
-
-  /* ---------- motion ---------- */
-
-  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-  if (!still && 'IntersectionObserver' in window) {
-    const io = new IntersectionObserver(
-      (entries) => {
-        for (const e of entries) {
-          if (!e.isIntersecting) continue;
-          // stagger siblings so a grid arrives in sequence, not all at once
-          const peers = [...e.target.parentElement.children].filter((n) =>
-            n.classList.contains('rise')
-          );
-          e.target.style.transitionDelay = Math.min(peers.indexOf(e.target), 6) * 70 + 'ms';
-          e.target.classList.add('in');
-          io.unobserve(e.target);
-        }
-      },
-      { rootMargin: '0px 0px -8% 0px', threshold: 0.08 }
-    );
-    for (const el of document.querySelectorAll('.rise')) io.observe(el);
-  } else {
-    for (const el of document.querySelectorAll('.rise')) el.classList.add('in');
+  // Hero heading: second half is tinted with the brand gradient.
+  $('heroTitle').replaceChildren(document.createTextNode(t(hero.title) || site.brand || ''));
+  const accent = t(hero.titleAccent);
+  if (accent) {
+    $('heroTitle').append(document.createElement('br'));
+    const s = document.createElement('span');
+    s.className = 'grad';
+    s.textContent = accent;
+    $('heroTitle').append(s);
   }
 
-  const bar = $('bar');
-  const onScroll = () => bar.classList.toggle('stuck', window.scrollY > 12);
-  addEventListener('scroll', onScroll, { passive: true });
-  onScroll();
-}
+  $('heroLede').textContent = t(hero.lede) || ui.tagline || '';
+
+  $('heroCta').replaceChildren();
+  (hero.ctas ?? []).forEach((c, i) => {
+    const a = document.createElement('a');
+    a.className = i === 0 ? 'btn solid' : 'btn';
+    a.href = c.href;
+    if (c.href?.startsWith('http')) {
+      a.target = '_blank';
+      a.rel = 'noopener';
+    }
+    a.textContent = t(c.label);
+    $('heroCta').append(a);
+  });
+
+  $('prodKicker').textContent = ui.appsLabel ?? '';
+  $('prodTitle').textContent = ui.appsTitle ?? ui.appsLabel ?? '';
+  $('prodLede').textContent = ui.appsLede ?? '';
+  $('valKicker').textContent = ui.valuesLabel ?? '';
+  $('valTitle').textContent = ui.valuesTitle ?? '';
+  $('ctKicker').textContent = ui.contactLabel ?? '';
+  $('ctTitle').textContent = ui.contactTitle ?? ui.contactLabel ?? '';
+  $('ctLede').textContent = ui.contactLede ?? '';
+
+  for (const el of $('apps').children) {
+    const app = apps[+el.dataset.i];
+    el.querySelector('p').textContent = t(app.desc);
+    const tag = el.querySelector('.tag');
+    const label = t(app.tag);
+    tag.hidden = !label;
+    tag.textContent = label;
+    el.querySelector('.visit .lbl').textContent = ui.visit ?? 'Explore';
+  }
+  for (const el of $('values').children) {
+    const v = values[+el.dataset.i];
+    el.querySelector('h3').textContent = t(v.title);
+    el.querySelector('p').textContent = t(v.text);
+  }
+  for (const el of $('stats').children) {
+    el.querySelector('span').textContent = t(stats[+el.dataset.i].label);
+  }
+  for (const el of $('contacts').children) {
+    el.querySelector('.k').textContent = t(contacts[+el.dataset.i].label);
+  }
+
+  // teaser that points at the services page
+  const sv = site.services;
+  if (sv) {
+    $('workTitle').textContent = t(sv.teaser?.title) || t(sv.hero?.title);
+    $('workLede').textContent = t(sv.teaser?.lede) || t(sv.hero?.lede);
+    $('workCta').replaceChildren();
+    const a = document.createElement('a');
+    a.className = 'btn solid';
+    a.href = 'services.html';
+    a.textContent = t(sv.teaser?.cta) || ui.servicesLabel || 'Learn more';
+    $('workCta').append(a);
+  }
+}, { page: 'home' });
 </script>
 </body>
 </html>

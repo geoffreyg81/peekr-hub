@@ -1,8 +1,8 @@
 # Peekr Hub
 
-A one-page company site for people who ship several things. Hero, product grid,
-approach, contact, footer, in two languages. A single HTML file: no framework, no
-build step, no dependencies, no account, no tracking.
+A small multi-page company site for people who ship several things: a home page,
+a detail page per product, and a "work with us" page. Two languages, no framework,
+no build step, no dependencies, no account, no tracking.
 
 [Live example](https://links.peekrapp.com) · [MIT](LICENSE)
 
@@ -19,17 +19,59 @@ git clone https://github.com/geoffreyg81/peekr-hub.git
 cd peekr-hub
 ```
 
-**2. Open `editor.html` in your browser.** Fill in your brand, your links and your
-contacts. You get a live preview as you type. Click **Download config.js** and put
-the file next to `index.html`.
+**2. Open `editor.html` in your browser.** Fill in your brand, your products and
+your contacts. You get a live preview as you type. Click **Download config.js**
+and put the file next to `index.html`.
 
-No JSON to hand-write, no commas to get wrong. If you'd rather edit text, copy
-`config.example.js` to `config.js` and change the values.
+For the product detail pages and the services page, edit `config.js` directly.
+`config.example.js` is a commented reference for every field.
 
-**3. Open `index.html`.** That's your page.
+**3. Open `index.html`.** That's your site.
 
-Without a `config.js` the page falls back to the example so you always see
-something, with a banner reminding you to make it yours.
+Without a `config.js` it falls back to the example, so you always see something,
+with a banner reminding you to make it yours.
+
+## The pages
+
+| File | What it is |
+| --- | --- |
+| `index.html` | home: hero, numbers, product grid, approach, services teaser, contact |
+| `product.html?p=<slug>` | one detail page per product, from a single template |
+| `services.html` | offers, process, FAQ — the page that sells your time |
+
+The header, footer, language switch and background are built once in `app.js`,
+so a new page is a thin file plus a `Hub.boot()` call.
+
+## What each block reads
+
+Everything comes from `config.js`, and optional blocks disappear when you leave
+them out:
+
+| Block | Config key | Optional |
+| --- | --- | --- |
+| Hero: pill, two-line headline, lede, buttons | `hero` | yes |
+| Numbers strip | `stats` | yes |
+| Product cards, with category chip and hover tint | `apps` | no |
+| Product detail page | `apps[].page` | yes |
+| Approach: three cards | `values` | yes |
+| Services page and its teaser | `services` | yes |
+| Contact cards | `contacts` | no |
+| Footer columns | built from `apps` + `contacts` | no |
+
+Drop `services` and both the page and the teaser vanish, and the nav loses its
+link. Drop a product's `page` and its detail page still works, just shorter.
+
+## Languages
+
+Type the codes you want into the editor's **Languages** field, for example
+`en, fr, es`. A tab appears for each one and the switch builds itself.
+
+The site picks a language from `navigator.language`, falls back to `defaultLang`
+when it doesn't recognise it, and remembers whatever the visitor clicks — across
+pages.
+
+Any translatable field takes either a plain string, used everywhere, or an object
+keyed by language code.
 
 ## Swapping the images
 
@@ -42,31 +84,6 @@ Drop your own files next to `index.html`, keeping the names:
 | `apple-touch-icon.png` | iOS home screen |
 | `og-image.png` | the preview when your link is shared (1200×630) |
 
-## What's on the page
-
-Every block reads from `config.js`, and the optional ones disappear when you
-leave them out:
-
-| Block | Config key | Optional |
-| --- | --- | --- |
-| Hero: pill, two-line headline, lede, two buttons | `hero` | yes |
-| Numbers strip | `stats` | yes |
-| Product cards, with category chip and hover tint | `apps` | no |
-| Approach: three cards | `values` | yes |
-| Contact cards | `contacts` | no |
-| Footer columns | built from `apps` + `contacts` | no |
-
-The editor covers the hero, products and contacts. `stats` and `values` are
-edited straight in `config.js`, which is three lines each.
-
-## Languages
-
-Type the codes you want into the editor's **Languages** field, for example
-`en, fr, es`. A tab appears for each one and the switch on the page builds itself.
-
-The page picks a language from `navigator.language`, falls back to `defaultLang`
-when it doesn't recognise it, and remembers whatever the visitor clicks.
-
 ## Deploying
 
 Any static host works. There is nothing to build.
@@ -74,6 +91,10 @@ Any static host works. There is nothing to build.
 ```bash
 npx vercel --prod
 ```
+
+`vercel.json` turns on clean URLs, rewrites `/p/<slug>` to the product template,
+sets long cache headers on images and a few sensible security headers. On another
+host, `product.html?p=<slug>` works with no configuration at all.
 
 One catch worth knowing: `config.js` is in `.gitignore` so your details never
 reach the repo, which means it is not there if you deploy from a Git integration.
@@ -86,25 +107,28 @@ There are none, and nothing is loaded by default.
 
 If you deploy on Vercel and want page views, enable Web Analytics in the project
 dashboard and set `analytics: true` in your `config.js`. That injects Vercel's
-first-party, cookieless script. Leave it out and the page stays exactly as it is:
-no measurement, no third parties, no cookies.
+first-party, cookieless script. Leave it out and the site stays as it is: no
+measurement, no third parties, no cookies.
 
 ## Link previews
 
-The `<title>` and `og:` tags at the top of `index.html` are hardcoded, because
-social crawlers don't run JavaScript. Those five lines are the only ones you edit
-by hand. They're marked with a comment.
+The `<title>` and `og:` tags at the top of each HTML file are hardcoded, because
+social crawlers don't run JavaScript. Those few lines per page are the only ones
+you edit by hand. They're marked with a comment.
 
 ## Files
 
 ```
-index.html          the page: markup, styles, logic
+index.html          home
+product.html        product detail, driven by ?p=<slug>
+services.html       work with us
+styles.css          every style, one file
+app.js              config loading, language, header and footer
 editor.html         visual builder for config.js
-config.example.js   template, also the demo fallback
+config.example.js   commented reference, also the demo fallback
 config.js           your content (git-ignored, you create it)
+vercel.json         clean URLs, rewrites, headers
 ```
-
-Roughly 25 KB of HTML, and one request for the config. Nothing else is loaded.
 
 ## Licence
 

@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<title>Peekr · Build your project with us</title>
+<meta name="description" content="We design, build and ship web and mobile products. Fixed scope, fixed price, working software.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Peekr · Build your project with us">
+<meta property="og:description" content="We design, build and ship web and mobile products.">
+<meta property="og:url" content="https://links.peekrapp.com/services.html">
+<meta property="og:image" content="https://links.peekrapp.com/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+
+<link rel="icon" href="favicon.png" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<a class="skip" href="#offers">Skip to content</a>
+
+<main>
+
+  <div class="shell page-top">
+    <nav class="crumbs rise">
+      <a href="index.html" id="crumbHome"></a>
+      <span class="sep">/</span>
+      <span id="crumbHere"></span>
+    </nav>
+
+    <div class="rise" style="text-align:center">
+      <span class="eyebrow" id="sEyebrow" hidden><span class="pip"></span><span></span></span>
+      <h1 id="sTitle"></h1>
+      <p class="lede" id="sLede"></p>
+      <div class="cta" id="sCta"></div>
+    </div>
+  </div>
+
+  <section id="offers">
+    <div class="shell">
+      <div class="sec-head mid rise">
+        <div class="kicker" id="oKicker"></div>
+        <h2 id="oTitle"></h2>
+        <p id="oLede"></p>
+      </div>
+      <div class="offers" id="sOffers"></div>
+    </div>
+  </section>
+
+  <section id="process" hidden>
+    <div class="shell narrow">
+      <div class="sec-head rise" style="max-width:none">
+        <div class="kicker" id="pKicker"></div>
+        <h2 id="pTitle"></h2>
+      </div>
+      <div class="steps" id="sSteps"></div>
+    </div>
+  </section>
+
+  <section id="faq" hidden>
+    <div class="shell narrow">
+      <div class="sec-head rise" style="max-width:none">
+        <div class="kicker" id="qKicker"></div>
+        <h2 id="qTitle"></h2>
+      </div>
+      <div class="faq" id="sFaq"></div>
+    </div>
+  </section>
+
+  <section id="close">
+    <div class="shell">
+      <div class="band rise">
+        <h2 id="bTitle"></h2>
+        <p id="bLede"></p>
+        <div class="cta" id="bCta"></div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<script src="app.js"></script>
+<script>
+const $ = Hub.$;
+
+Hub.boot(
+  (ctx) => {
+    const { site, ui, t } = ctx;
+    const sv = site.services;
+
+    // Nothing configured: this page has no reason to exist.
+    if (!sv) {
+      location.replace('index.html');
+      return;
+    }
+
+    const hero = sv.hero ?? {};
+
+    $('crumbHome').textContent = ui.homeLabel ?? 'Home';
+    $('crumbHere').textContent = ui.servicesLabel ?? 'Services';
+
+    const eyebrow = t(hero.eyebrow);
+    $('sEyebrow').hidden = !eyebrow;
+    if (eyebrow) $('sEyebrow').lastElementChild.textContent = eyebrow;
+
+    $('sTitle').replaceChildren(document.createTextNode(t(hero.title)));
+    const accent = t(hero.titleAccent);
+    if (accent) {
+      $('sTitle').append(document.createElement('br'));
+      const s = document.createElement('span');
+      s.className = 'grad';
+      s.textContent = accent;
+      $('sTitle').append(s);
+    }
+    $('sLede').textContent = t(hero.lede);
+
+    const buttons = (host, list) => {
+      host.replaceChildren();
+      (list ?? []).forEach((c, i) => {
+        const a = document.createElement('a');
+        a.className = i === 0 ? 'btn solid' : 'btn';
+        a.href = c.href;
+        if (c.href?.startsWith('http')) {
+          a.target = '_blank';
+          a.rel = 'noopener';
+        }
+        a.textContent = t(c.label);
+        host.append(a);
+      });
+    };
+    buttons($('sCta'), hero.ctas);
+
+    /* ---------- what we offer ---------- */
+    $('oKicker').textContent = t(sv.offersKicker);
+    $('oTitle').textContent = t(sv.offersTitle);
+    $('oLede').textContent = t(sv.offersLede);
+
+    $('sOffers').replaceChildren();
+    for (const o of sv.offers ?? []) {
+      const d = document.createElement('div');
+      d.className = 'offer rise' + (o.highlight ? ' spot' : '');
+      d.innerHTML =
+        '<div class="oic"></div><h3></h3><p></p><ul></ul>' +
+        '<div class="price"><span class="lbl"></span><b></b></div>';
+      d.querySelector('.oic').textContent = o.icon ?? '';
+      d.querySelector('h3').textContent = t(o.title);
+      d.querySelector('p').textContent = t(o.text);
+
+      const ul = d.querySelector('ul');
+      for (const b of o.bullets ?? []) {
+        const li = document.createElement('li');
+        li.textContent = t(b);
+        ul.append(li);
+      }
+
+      const price = d.querySelector('.price');
+      if (o.price) {
+        price.querySelector('.lbl').textContent = t(sv.priceLabel);
+        price.querySelector('b').textContent = t(o.price);
+      } else {
+        price.remove();
+      }
+      $('sOffers').append(d);
+    }
+
+    /* ---------- how it runs ---------- */
+    const steps = sv.steps ?? [];
+    $('process').hidden = !steps.length;
+    $('pKicker').textContent = t(sv.stepsKicker);
+    $('pTitle').textContent = t(sv.stepsTitle);
+    $('sSteps').replaceChildren();
+    for (const s of steps) {
+      const d = document.createElement('div');
+      d.className = 'step rise';
+      d.innerHTML = '<h3></h3><p></p>';
+      d.querySelector('h3').textContent = t(s.title);
+      d.querySelector('p').textContent = t(s.text);
+      $('sSteps').append(d);
+    }
+
+    /* ---------- questions ---------- */
+    const faq = sv.faq ?? [];
+    $('faq').hidden = !faq.length;
+    $('qKicker').textContent = t(sv.faqKicker);
+    $('qTitle').textContent = t(sv.faqTitle);
+    $('sFaq').replaceChildren();
+    for (const q of faq) {
+      const d = document.createElement('details');
+      d.className = 'rise';
+      d.innerHTML = '<summary></summary><p></p>';
+      d.querySelector('summary').textContent = t(q.q);
+      d.querySelector('p').textContent = t(q.a);
+      $('sFaq').append(d);
+    }
+
+    /* ---------- closing band ---------- */
+    const band = sv.band ?? {};
+    $('bTitle').textContent = t(band.title);
+    $('bLede').textContent = t(band.lede);
+    buttons($('bCta'), band.ctas);
+  },
+  {
+    page: 'services',
+    title: (ctx) =>
+      ctx.t(ctx.site.services?.pageTitle) ||
+      (ctx.ui.servicesLabel ?? 'Services') + ' · ' + (ctx.site.brand ?? ''),
+  }
+);
+</script>
+</body>
+</html>
